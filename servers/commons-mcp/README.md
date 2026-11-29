@@ -49,13 +49,13 @@ Discord の道具は、Worker に `DISCORD_BOT_TOKEN`（secret）と `DISCORD_GU
 
 MCP の Skills 拡張（`io.modelcontextprotocol/skills`）で、コモンズの共有スキルをこのコネクタからも配る。道具（Notion・Discord）と、その道具の使い方のスキルが同じ口から届く。
 
-- **正本は GitHub のプラグインのまま**。配るスキルは `skills.json` で選ぶ（いまは ground の `knowledge-qa` だけ）
+- **正本は GitHub のプラグイン `place`（場の作法）**。配るスキルは `skills.json` で選ぶ（いまは ground の `commons-chat` と、このリポジトリの `knowledge-qa`）。`place` はマーケットプレイスに載せないので、二重には届かない。考え方は ground の [プラグインとDBの設計図](https://github.com/commons-ground/ground/blob/main/docs/plugins-and-schemas.md) の5
 - 置き直し（`wrangler deploy`）のたびに、`scripts/gen-skills.mjs` が正本を読んで Worker に詰める（`wrangler.jsonc` の `build`）。生成物 `src/skills.gen.ts` はリポジトリに入れない
 - 配る版は置き直した時点のコミットで固定され、ファイルごとのダイジェストも決まる。Claude 側は、中身が変わると承認を取り直す
-- URI は `skill://<コモンズ>/<スキル名>/SKILL.md`（例：`skill://ground/knowledge-qa/SKILL.md`）
-- 試行で確かめること：Claude（Web・スマホ・Claude Code）で、つないだだけでこのスキルが見えて使えるか。見えれば、マーケットプレイスと二重に配らないよう、スキルごとに配る道を1つに決める
+- URI は `skill://<コモンズ>/<スキル名>/SKILL.md`（例：`skill://winegrowers/knowledge-qa/SKILL.md`）
+- Claude のチャットで、つないだだけでスキル一覧に `Winegrowers_Commons:knowledge-qa` として出て読み込めることを確かめた（2026-11-28）
 
-足すときは `skills.json` にスキルのフォルダを書き、置き直す。
+足すときは、スキルを `place` に置き、`skills.json` にフォルダを書いて置き直す。
 
 ## 世話役が動かすとき（初回のみ）
 

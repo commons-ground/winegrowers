@@ -1,5 +1,5 @@
 {
-  "//": "コネクタから配るスキル（Skills over MCP の試行）。正本は GitHub のプラグインのまま。置き直し（wrangler deploy）のときに、ここに書いたスキルを読んで Worker に詰める",
-  "ground": { "ref": "main", "skills": ["plugins/research/skills/knowledge-qa"] },
-  "winegrowers": { "skills": [] }
+  "//": "コネクタから配る「場の作法」（Skills over MCP）。正本は GitHub のプラグイン place。置き直し（wrangler deploy）のときに、ここに書いたスキルを読んで Worker に詰める。考え方は ground の docs/plugins-and-schemas.md の5",
+  "ground": { "ref": "main", "skills": ["plugins/place/skills/commons-chat"] },
+  "winegrowers": { "skills": ["plugins/place/skills/knowledge-qa"] }
 }
