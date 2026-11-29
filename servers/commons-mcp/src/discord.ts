@@ -1,7 +1,8 @@
 // コモンズの Discord を、参加者の Claude から読み書きする道具。
 // ボット「コモンズのAI」の鍵（DISCORD_BOT_TOKEN）で読み書きする。鍵は Worker の secret にだけ置く。
 // 読めるのは DISCORD_GUILD_ID のサーバーだけ。ほかのサーバーのチャンネルIDを渡されても断る。
-// DISCORD_CHANNELS（チャンネル名のカンマ区切り）があれば、そのチャンネルと、その中のスレッドだけに絞る。
+// 読み書きできるのは、サーバーの中でボットに見えるテキストチャンネルとそのスレッド。範囲は Discord のボットの権限で決める
+// （名前の一覧で絞ると、チャンネルの名前を変えたときに見えなくなるため。見せたくないチャンネルは、そのチャンネルの権限でボットを外す）。
 
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
