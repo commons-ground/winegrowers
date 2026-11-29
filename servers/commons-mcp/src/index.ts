@@ -18,7 +18,6 @@ export interface Env {
   PUBLIC_URL?: string;
   DISCORD_BOT_TOKEN?: string; // ボット「コモンズのAI」の鍵（secret）
   DISCORD_GUILD_ID?: string; // コモンズの Discord サーバーのID（変数）
-  DISCORD_CHANNELS?: string; // 読み書きを許すチャンネル名のカンマ区切り（変数）。無ければサーバー内の全テキストチャンネル
   DISCORD_CLIENT_ID?: string; // Discord アプリの ID（変数）。Discord でログインに使う
   DISCORD_CLIENT_SECRET?: string;
   DISCORD_MEMBER_ROLE?: string; // （任意）「コモンズメンバー」ロールの名前（変数、wrangler.jsonc）。そのロールがサーバーにあれば、持つ人だけがつなげる（入っただけの見学者は Discord の /ai まで）。ロールがまだ無ければ誰でもつなげる
@@ -232,7 +231,6 @@ const apiHandler = {
     const handler = createMcpHandler(() => buildServer(env.NOTION_TOKEN, name, {
         token: env.DISCORD_BOT_TOKEN,
         guildId: env.DISCORD_GUILD_ID,
-        channels: (env.DISCORD_CHANNELS ?? "").split(","),
         me: props?.discordId ? { userId: props.discordId, aiRoleId: aiRoles[props.discordId] } : undefined,
         aiRoleIds: Object.values(aiRoles),
       }, skills), { route: "/mcp" });
