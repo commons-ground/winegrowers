@@ -1,7 +1,7 @@
 // Skills over MCP（MCP の Skills 拡張、io.modelcontextprotocol/skills）で、コモンズの共有スキルをコネクタから配る。
 // - 正本は GitHub のプラグインのまま。配るスキルは skills.json で選び、置き直しのときに gen-skills.mjs が Worker に詰める
 // - 配る版は置き直した時点のコミットで固定される（中身のダイジェストも決まる）。Claude 側は、中身が変わると承認を取り直す
-// - URI は skill://<コモンズ>/<スキル名>/SKILL.md（例：skill://ground/knowledge-qa/SKILL.md）
+// - URI は skill://<コモンズ>/<スキル名>/SKILL.md（例：skill://winegrowers/knowledge-qa/SKILL.md）
 import { SkillsExtension, memorySkillFiles, type SkillCatalog } from "@modelcontextprotocol/server/ext/skills";
 import { SKILL_FILES_B64 } from "./skills.gen";
 
