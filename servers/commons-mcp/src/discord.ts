@@ -9,6 +9,7 @@ import { z } from "zod";
 
 const API = "https://discord.com/api/v10";
 const MAX_LEN = 1900; // 1メッセージ2000字まで。署名の分を空ける
+const PROPOSAL_CHANNEL = "提案"; // 篩が見ているチャンネル（中継の変数 SIEVE の channel と同じ名前）
 
 type Text = { content: { type: "text"; text: string }[]; isError?: boolean };
 const ok = (text: string): Text => ({ content: [{ type: "text", text }] });
@@ -173,6 +174,44 @@ export function registerDiscordTools(
           first ??= m;
         }
         return ok(`#${ch.name} に書きました。https://discord.com/channels/${guildId}/${ch.id}/${first.id}`);
+      } catch (e) {
+        return explain(e);
+      }
+    },
+  );
+
+  server.registerTool(
+    "commons_propose",
+    {
+      title: "コモンズに提案する",
+      description:
+        "コモンズの仕組み（共有のスキル・ルール・AI の動き・Discord の使い方）への提案を、Discord の #提案 に〔提案〕として載せる。" +
+        "載ったものは1分ほどで篩（ふるい）にかかり、小さな直しは自動で入る。GitHub につないでいなくても使える。" +
+        "利用者が「コモンズに提案して」「みんなのスキルのここを直したい」と言ったときに使う。" +
+        "その人だけの好みや事業者の事情は提案にしない。事業データ（人名・金額・口座・住所・取引先・各自の Notion の URL）は抜いて一般化してから書く。",
+      inputSchema: z.object({
+        title: z.string().min(1).max(120).describe("〔スキル名〕何をどう変えるか（1行）"),
+        body: z
+          .string()
+          .max(1500)
+          .default("")
+          .describe("どんな場面で・何が困るか・どう変えるか・困るかもしれない人（propose-change の4の形。短くてもよい）"),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    async ({ title, body }) => {
+      try {
+        const ch = await resolve(PROPOSAL_CHANNEL);
+        const text = [`〔提案〕${title.replace(/^〔提案〕/, "")}`, body.trim()].filter(Boolean).join("\n");
+        const m = await discord(token, "POST", `/channels/${ch.id}/messages`, {
+          // 末尾の署名で、中継（ground の tools/discord-agents）が「Claude 経由の提案」と見分けて篩に渡す
+          content: `${text}\n-# ${author}（Claude 経由）`,
+          allowed_mentions: { parse: [] },
+        });
+        return ok(
+          `#${ch.name} に提案を載せました。1分ほどで篩にかかり、結果（篩のカードのリンク）が #${ch.name} に返ります。` +
+            `https://discord.com/channels/${guildId}/${ch.id}/${m.id}`,
+        );
       } catch (e) {
         return explain(e);
       }

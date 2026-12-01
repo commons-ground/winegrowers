@@ -38,6 +38,7 @@ Discord のサーバーに入っている人なら、これで通る。参加者
 | discord_read | Discord のチャンネルの発言を読む。📌 の付いた発言だけにも絞れる |
 | discord_inbox | 受け取り箱。自分か自分の AI（AI 用のロール）がメンションされた発言を集める（Discord でログインした人だけ） |
 | discord_post | Discord に書き込む（ボット「コモンズのAI」の名前で、末尾に頼んだ人の名前が付く） |
+| commons_propose | コモンズの仕組みへの提案を `#提案` に〔提案〕として載せる。中継が末尾の「（Claude 経由）」で見分けて篩に渡すので、GitHub につないでいなくても篩まで届く |
 
 Discord の道具は、Worker に `DISCORD_BOT_TOKEN`（secret）と `DISCORD_GUILD_ID`（変数）があるときだけ出る。読み書きできるのはそのサーバーのうち、ボットに見えるテキストチャンネルとその中のスレッド。範囲は Discord のボットの権限で決める（見せたくないチャンネルは、そのチャンネルの権限でボットを外す）。チャンネルの構成の正本は `discord/channels.json`。
 
