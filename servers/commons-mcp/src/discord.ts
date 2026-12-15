@@ -15,6 +15,26 @@ type Text = { content: { type: "text"; text: string }[]; isError?: boolean };
 const ok = (text: string): Text => ({ content: [{ type: "text", text }] });
 const fail = (msg: string): Text => ({ content: [{ type: "text", text: `エラー: ${msg}` }], isError: true });
 
+// 本文を limit 字までの断片に分ける。なるべく改行で切り、1行が長いときだけ字の途中で切る（絵文字などの2単位の字は割らない）
+function splitText(text: string, limit: number): string[] {
+  const out: string[] = [];
+  let rest = text.trim();
+  while (rest.length > limit) {
+    let cut = rest.lastIndexOf("\n", limit);
+    if (cut < limit / 2) {
+      cut = 0;
+      for (const ch of rest) {
+        if (cut + ch.length > limit) break;
+        cut += ch.length;
+      }
+    }
+    out.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
+  }
+  if (rest) out.push(rest);
+  return out.filter((p) => p.length > 0);
+}
+
 class DiscordError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -158,12 +178,16 @@ export function registerDiscordTools(
     async ({ channel, text, reply_to }) => {
       try {
         const ch = await resolve(channel);
-        const signed = `${text}\n-# ${author}（Claude 経由）`;
         // 本文に書いた人と、AI 用ロールだけを呼び出す（@everyone・@here・ほかのロールは呼ばない）
         const users = [...new Set([...text.matchAll(/<@!?(\d+)>/g)].map((x) => x[1]))].slice(0, 100);
         const roles = [...new Set([...text.matchAll(/<@&(\d+)>/g)].map((x) => x[1]))].filter((r) => aiRoleIds.includes(r));
-        const chunks: string[] = [];
-        for (let i = 0; i < signed.length; i += MAX_LEN) chunks.push(signed.slice(i, i + MAX_LEN));
+        // 長い本文は分けて投稿し、どの断片にも「（Claude 経由・i/n）」の署名を付ける。中継（ground の tools/discord-agents）は
+        // 最後の断片で前の断片を集め、1つの提案として篩に渡す。署名が最後の1つにしか無いと、前の断片が篩に届かなかった（2026-12-10）
+        const split = splitText(text, MAX_LEN - author.length - 20);
+        const parts = split.length ? split : [text];
+        const chunks = parts.map((p, i) =>
+          parts.length === 1 ? `${p}\n-# ${author}（Claude 経由）` : `${p}\n-# ${author}（Claude 経由・${i + 1}/${parts.length}）`,
+        );
         let first: any;
         for (const [i, c] of chunks.entries()) {
           const m = await discord(token, "POST", `/channels/${ch.id}/messages`, {
