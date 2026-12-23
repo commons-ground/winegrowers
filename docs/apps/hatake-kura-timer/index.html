@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>畑と蔵のタイマー</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#5a1f3d"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="畑と蔵">
+<style>
+/* VOICE: 畑でも蔵でも片手で使える、静かで頼れる道具
+   IDEA: 蔵の壁に掛かった作業板。大きな数字がひと目で読める
+   PICTURE: 画面の中心に置いた大きな計時・カウントの数字そのもの
+   COLOUR and TYPE: 葡萄色が主、葉の緑が「進む」、赤は止める・鳴る。Zen Kaku Gothic New
+   LAYOUT: 上に細い葡萄色の帯、中央に大きな表示と操作、下に5つのタブ */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ec,#141012);--panel:light-dark(#fff,#1f191c);--ink:light-dark(#1e1a1c,#f2edef);
+--mute:light-dark(#6b6266,#a99fa4);--line:light-dark(#e2dbd3,#342b2f);
+--grape:light-dark(#5a1f3d,#d49ab8);--band:light-dark(#5a1f3d,#2c1522);--soft:light-dark(#f1e6ec,#2a1d24);
+--leaf:light-dark(#3d6a21,#93c463);--leafInk:light-dark(#fff,#10170a);--red:light-dark(#c0322e,#ff7d70);--redInk:light-dark(#fff,#2a0b08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{background:var(--band);color:#fff;padding:14px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:19px;font-weight:900;letter-spacing:.02em}
+.hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.14)}
+.wake{font:inherit;font-size:13px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
+.wake.on{background:#fff;color:#5a1f3d}
+main{max-width:760px;margin:0 auto;padding:22px max(4vw,14px)}
+h2{font-size:22px;margin:0 0 14px;line-height:1.2}
+.big{font-size:clamp(60px,19vw,128px);font-weight:700;line-height:1;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:26px 0 30px;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>*{flex:1 1 0}
+.btn{font:inherit;font-weight:700;font-size:17px;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;padding:8px 14px}
+.btn.go{background:var(--leaf);border-color:var(--leaf);color:var(--leafInk)}
+.btn.stop{background:var(--red);border-color:var(--red);color:var(--redInk)}
+.btn.pri{background:var(--grape);border-color:var(--grape);color:light-dark(#fff,#1b0f15)}
+.btn.sm{min-height:44px;font-size:15px;border-radius:12px;padding:6px 10px}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn[data-armed]{background:var(--red);color:var(--redInk);border-color:var(--red)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--grape);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+ul{list-style:none;margin:0;padding:0}
+.laps li{display:flex;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.mute{color:var(--mute)}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:10px}
+input,textarea{font:inherit;font-size:16px;width:100%;margin-top:4px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.hms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chip.on{background:var(--grape);border-color:var(--grape);color:light-dark(#fff,#1b0f15)}
+.list{display:grid;gap:12px;margin-top:18px}
+.tcard .tv{font-size:clamp(44px,13vw,72px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;margin:6px 0 8px;white-space:nowrap}
+.tcard.run .tv{color:var(--leaf)}.tcard.done .tv{color:var(--red)}
+.tl{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.bar{height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--grape)}
+.al{display:flex;align-items:center;gap:12px}
+.al .t{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.al .lb{flex:1}.al.off .t,.al.off .lb{opacity:.4}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin-top:18px}
+.cv{font-size:clamp(56px,16vw,84px);font-weight:700;text-align:center;font-variant-numeric:tabular-nums;line-height:1;margin:10px 0 14px}
+.plus{width:100%;min-height:72px;font-size:30px;margin-bottom:8px}
+.note{font-size:14px;color:var(--mute);background:var(--soft);border-radius:12px;padding:10px 12px;margin:14px 0 0}
+.day{font-size:14px;font-weight:700;color:var(--grape);margin:22px 0 6px}
+.rec{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:12px 2px;border-bottom:1px solid var(--line);align-items:start}
+.rec .tm{font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;padding-top:2px}
+.rec .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--grape);margin-right:6px;font-weight:700}
+.rec p{margin:2px 0 0;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.cexp{min-height:24px;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cres{font-size:clamp(40px,12vw,64px);font-weight:700;text-align:right;font-variant-numeric:tabular-nums;line-height:1.1;margin-bottom:12px;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.keys .btn{min-height:60px;font-size:24px}.keys .op{background:var(--soft);color:var(--grape)}
+.out{background:var(--soft);border-radius:14px;padding:14px;margin:6px 0 12px}
+.out p{margin:0}.out .n{font-size:clamp(30px,9vw,44px);font-weight:700;font-variant-numeric:tabular-nums;color:var(--grape);line-height:1.2}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.brow{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr)) 44px;gap:6px;align-items:end;margin-bottom:6px}
+.brow input{margin-top:0;padding:9px 8px}.brow .btn{min-height:44px;padding:0}
+.bh{font-size:12.5px;color:var(--mute)}
+select{font:inherit;font-size:16px;width:100%;margin-top:4px;padding:11px 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.g2{align-items:end}.tcard .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.al{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px}.al .t{font-size:34px}.al .lb{overflow-wrap:anywhere}
+.brow{grid-template-columns:repeat(3,minmax(0,1fr)) 44px}.brow [data-f="n"]{grid-column:1/-1}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;font-size:11.5px;white-space:nowrap;font-weight:700;color:var(--mute);text-decoration:none}
+nav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{color:var(--grape)}
+.sheet{position:fixed;inset:0;background:rgba(20,10,15,.55);display:flex;align-items:flex-end;justify-content:center;z-index:10;padding:12px}
+.sheet[hidden],.ring[hidden]{display:none}
+.sheet .card{width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.val{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;margin:0 0 12px}
+.ring{position:fixed;inset:0;z-index:20;background:var(--red);color:var(--redInk);display:grid;place-items:center;text-align:center;padding:24px}
+.ring .rk{font-size:18px;margin:0}.ring .rt{font-size:clamp(34px,10vw,60px);font-weight:900;margin:8px 0 28px;line-height:1.15}
+.ring .btn{background:var(--redInk);color:var(--red);border:0;min-width:220px;min-height:68px;font-size:22px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+/* 音声入力 */
+.vw{display:flex;gap:6px;align-items:stretch;margin-top:4px}.vw>input,.vw>textarea{margin-top:0;flex:1 1 0}
+.mic{flex:none;width:46px;min-height:46px;padding:0;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--grape);cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+.mic svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.mic.on{background:var(--red);border-color:var(--red);color:var(--redInk);animation:mic 1.1s ease-in-out infinite alternate}
+@keyframes mic{to{opacity:.6}}
+.g2 .wide{grid-column:1/-1}.brow .vw{grid-column:1/-1;margin-top:0}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+</style></head><body>
+<header><h1>畑と蔵のタイマー</h1><div class="hd"><span class="pill" id="mode">このスマホに保存</span><button class="wake" id="wake" type="button">画面を消さない</button></div></header>
+<main>
+<section class="view" id="v-records" hidden><h2>記録</h2>
+<div class="chips" id="rFil"></div>
+<div class="chips" id="rItem" hidden></div>
+<div class="row"><button class="btn pri" id="rMemo" type="button">記録を追加</button><button class="btn" id="rCsv" type="button">CSVをコピー</button></div>
+<div class="row" style="margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);white-space:nowrap"><button class="btn sm" id="rCsvDl" type="button">CSV保存</button><button class="btn sm" id="rBak" type="button">バックアップ</button><button class="btn sm" id="rRes" type="button">戻す</button></div>
+<input type="file" id="rFile" accept="application/json,.json" hidden>
+<p class="note">記録はこのスマホの中だけに保存されます。機種変更やブラウザのデータ削除の前に「バックアップ」でファイルを保存してください。「戻す」でそのファイルから元に戻せます。</p>
+<p class="note" id="vNote" hidden>入力欄の横のマイクを押すと、声で入れられます。話した声は、文字にするためにブラウザの会社（Google、Appleなど）のサーバーへ送られることがあります。人の名前や取引の話は手で入れると安心です。</p>
+<div id="rList"></div></section>
+
+<section class="view" id="v-stopwatch" hidden><h2>ストップウォッチ</h2>
+<div class="big" id="swT">00:00.0</div>
+<div class="row"><button class="btn go" id="swGo" type="button">スタート</button><button class="btn" id="swLap" type="button">ラップ</button></div>
+<div class="row" style="margin-top:10px"><button class="btn" id="swReset" type="button">リセット</button><button class="btn pri" id="swSave" type="button">記録する</button></div>
+<ul class="laps" id="swLaps" style="margin-top:16px"></ul></section>
+
+<section class="view" id="v-timer" hidden><h2>タイマー</h2>
+<div class="card"><label>名前<input id="tLabel" maxlength="40" placeholder="例：ピジャージュ、殺菌、休憩"></label>
+<div class="hms"><label>時間<input id="tH" type="number" inputmode="numeric" min="0" max="23" value="0"></label><label>分<input id="tM" type="number" inputmode="numeric" min="0" max="59" value="3"></label><label>秒<input id="tS" type="number" inputmode="numeric" min="0" max="59" value="0"></label></div>
+<div class="chips" id="tPre"></div>
+<button class="btn go" id="tAdd" type="button" style="width:100%">追加してスタート</button></div>
+<ul class="list" id="tList"></ul></section>
+
+<section class="view" id="v-alarm" hidden><h2>アラーム</h2>
+<div class="card"><div class="hms" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)"><label>時刻<input id="aTime" type="time" value="06:00"></label><label>名前<input id="aLabel" maxlength="40" placeholder="例：見回り、補糖"></label></div>
+<button class="btn go" id="aAdd" type="button" style="width:100%">アラームを追加</button></div>
+<p class="note">アラームとタイマーは、このページを開いている間だけ鳴ります。スマホの画面が消えると止まるので、上の「画面を消さない」を押しておくと安心です。</p>
+<ul class="list" id="aList"></ul></section>
+
+<section class="view" id="v-counter" hidden><h2>カウンター</h2>
+<div class="card"><div class="hms" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><label>数えるもの<input id="cName" maxlength="30" placeholder="例：収穫コンテナ、詰口本数"></label><label>1回で<input id="cStep" type="number" inputmode="numeric" min="1" value="1"></label></div>
+<button class="btn go" id="cAdd" type="button" style="width:100%">カウンターを追加</button></div>
+<div class="cgrid" id="cList"></div></section>
+
+<section class="view" id="v-calc" hidden><h2>計算</h2>
+<div class="chips" id="kTabs"></div>
+<div class="kp" id="k-den"><div class="card"><div class="cexp" id="dExp"></div><div class="cres" id="dRes">0</div><div class="keys" id="dKeys"></div></div></div>
+
+<div class="kp card" id="k-so2" hidden><h2 style="font-size:18px">亜硫酸（メタ重亜硫酸カリウム）</h2>
+<div class="g2"><label>ワインの量（L）<input data-k="s_l" type="number" inputmode="decimal" min="0"></label><label>目標のSO₂（ppm）<input data-k="s_t" type="number" inputmode="decimal" min="0"></label><label>今のSO₂（ppm）<input data-k="s_c" type="number" inputmode="decimal" min="0" placeholder="0"></label></div>
+<div class="out"><p class="mute">メタ重亜硫酸カリウム</p><p class="n" id="o-so2">—</p><p class="mute" id="o-so2b"></p></div>
+<p class="note">目標から今の量を引いた分を足す計算です（1ppm＝1mg/L）。今と目標は、遊離SO₂なら遊離どうし、総SO₂なら総どうしでそろえてください。メタ重亜硫酸カリウムの重さの約57.6%がSO₂になるとしています。入れたSO₂の一部はワインの成分と結びつくので、遊離SO₂は目標より低く出ることがあります。添加後に分析で確かめてください。</p>
+<button class="btn pri" type="button" data-save="so2" style="width:100%;margin-top:12px">記録する</button></div>
+
+<div class="kp card" id="k-sug" hidden><h2 style="font-size:18px">補糖（目安）</h2>
+<div class="chips" id="sgTabs"><button class="chip" type="button" data-sg="alc">アルコールを上げる</button><button class="chip" type="button" data-sg="sp">瓶内二次発酵（泡）</button></div>
+<div id="sg-sp" hidden>
+<div class="g2"><label>ワインの量（L）<input data-k="p_l" type="number" inputmode="decimal" min="0"></label><label>目標のガス圧（気圧）<input data-k="p_p" type="number" inputmode="decimal" min="0" placeholder="例：5"></label>
+<label>今の残糖（g/L）<input data-k="p_r" type="number" inputmode="decimal" min="0" placeholder="0"></label><label>1気圧に要る糖（g/L）<input data-k="p_f" type="number" inputmode="decimal" min="0" placeholder="4"></label>
+<label>1本の容量（mL）<input data-k="p_b" type="number" inputmode="decimal" min="0" placeholder="750"></label></div>
+<div class="out"><p class="mute">入れる砂糖</p><p class="n" id="o-sp">—</p><p id="o-sp2" class="mute"></p></div>
+<p class="note">糖が4g/Lで約1気圧のガスになる、という目安で計算しています（空欄なら4）。今のワインに発酵できる糖が残っていれば、その分を差し引きます。圧が高すぎると瓶が割れることがあるので、使う瓶と王冠が耐えられる圧かを必ず確かめてください。</p>
+<button class="btn pri" type="button" data-save="sp" style="width:100%;margin-top:12px">記録する</button></div>
+<div id="sg-alc">
+<div class="g2"><label>果汁の量（L）<input data-k="g_l" type="number" inputmode="decimal" min="0"></label><label>今の糖度（Brix）<input data-k="g_b" type="number" inputmode="decimal" min="0"></label>
+<label>目標のアルコール（%）<input data-k="g_t" type="number" inputmode="decimal" min="0"></label><label>Brix→アルコールの係数<input data-k="g_f" type="number" inputmode="decimal" min="0" placeholder="0.57"></label>
+<label>1%上げる砂糖（g/L）<input data-k="g_s" type="number" inputmode="decimal" min="0" placeholder="17"></label></div>
+<div class="out"><p class="mute" id="o-sug1">今の見込みアルコール —</p><p class="mute">必要な砂糖</p><p class="n" id="o-sug">—</p></div>
+<p class="note">あくまで目安の計算です。係数は品種・年・赤か白かで変わるので、自社の記録に合わせて書き換えてください（空欄なら0.57と17で計算）。補糖には酒税法の決まりがあるので、実際の量は決まりの範囲か確認してください。</p>
+<button class="btn pri" type="button" data-save="sug" style="width:100%;margin-top:12px">記録する</button></div></div>
+
+<div class="kp card" id="k-dose" hidden><h2 style="font-size:18px">添加量（酵母・栄養剤・清澄剤など）</h2>
+<div class="g2"><label>量（L）<input data-k="d_l" type="number" inputmode="decimal" min="0"></label><label>資材の名前<input data-k="d_n" maxlength="30" placeholder="例：酵母、ベントナイト"></label>
+<label>使用量<input data-k="d_v" type="number" inputmode="decimal" min="0"></label><label>単位<select data-k="d_u"><option value="ghl">g/hL</option><option value="mgl">mg/L</option><option value="gl">g/L</option><option value="mlhl">mL/hL</option></select></label></div>
+<div class="out"><p class="mute">入れる量</p><p class="n" id="o-dose">—</p></div>
+<button class="btn pri" type="button" data-save="dose" style="width:100%">記録する</button></div>
+
+<div class="kp card" id="k-pest" hidden><h2 style="font-size:18px">農薬の希釈</h2>
+<label>薬剤<select data-k="q_p" id="qSel"></select></label>
+<div id="qCustom" hidden><label>薬剤名<input data-k="q_n" maxlength="40" placeholder="ラベルどおりの名前"></label></div>
+<div class="out" id="qInfo" style="margin-top:0"></div>
+<div class="g2"><label>希釈倍数（倍）<input data-k="q_x" type="number" inputmode="numeric" min="1"></label><label>薬の単位<select data-k="q_u"><option value="auto">自動</option><option value="g">g（水和剤など）</option><option value="mL">mL（フロアブル・乳剤など）</option></select></label></div>
+<p id="qWarn" class="note" style="margin-top:0;color:var(--red)" hidden></p>
+<div class="chips" id="qMode"><button class="chip" type="button" data-qm="vol">液量から</button><button class="chip" type="button" data-qm="area">面積から</button></div>
+<div id="qVol" class="g2"><label>散布する液量（L）<input data-k="q_l" type="number" inputmode="decimal" min="0"></label></div>
+<div id="qArea" class="g2" hidden><label>面積（a）<input data-k="q_a" type="number" inputmode="decimal" min="0" placeholder="10a＝10"></label><label>10aあたりの液量（L）<input data-k="q_r" type="number" inputmode="decimal" min="0" placeholder="例：200"></label></div>
+<div class="g2"><label>タンクの容量（L・任意）<input data-k="q_t" type="number" inputmode="decimal" min="0"></label></div>
+<div class="out"><p class="mute">入れる薬の量</p><p class="n" id="o-pest">—</p><p id="o-pest2"></p></div>
+<p class="note">倍数・使用時期・回数は農薬の登録内容（ラベルの表示）をもとにしています（大阪府農作物病害虫防除指針 令和8年版 ぶどう で確認）。「北海道の防除時期」は北海道の総合防除計画（ぶどう）からです。登録内容は変わることがあり、同じ名前でもメーカーで違う場合があるので、使う前に必ず手元のラベルを確かめてください。同じ成分を含む薬剤は、合わせた使用回数（総使用回数）にも決まりがあります。</p>
+<button class="btn pri" type="button" data-save="pest" style="width:100%;margin-top:12px">防除を記録する</button></div>
+
+<div class="kp card" id="k-blend" hidden><h2 style="font-size:18px">ブレンド（混ぜたときの平均）</h2>
+<div id="bRows"></div>
+<button class="btn sm" type="button" id="bAdd" style="width:100%;margin:4px 0 10px">行を追加</button>
+<div class="out" id="o-blend"><p class="mute">量を入れると計算します</p></div>
+<button class="btn pri" type="button" data-save="blend" style="width:100%">記録する</button></div>
+</section>
+
+</main>
+
+<nav>
+<a href="#records"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>記録</a>
+<a href="#stopwatch"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4M12 2v3"/></svg>計測</a>
+<a href="#timer"><svg viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10"/></svg>タイマー</a>
+<a href="#alarm"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg>アラーム</a>
+<a href="#counter"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 12h4M10 10v4M15 12h2"/></svg>カウンター</a>
+<a href="#calc"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h1M12 11h0M15.5 11h.5M8 15h1M12 15h0M15.5 15h.5M8 18.5h1M12 18.5h0M15.5 18.5h.5"/></svg>計算</a>
+</nav>
+
+<div class="sheet" id="sheet" hidden><form class="card" id="sf">
+<h2 id="shT">記録する</h2><p class="val" id="shV"></p>
+<div class="chips" id="shC"></div>
+<div class="chips" id="shI"></div>
+<div class="g2" id="shF"></div>
+<label>内容<input id="shL" maxlength="60" placeholder="例：A列の様子、ひとこと"></label>
+<label>メモ<textarea id="shN" rows="3" maxlength="500"></textarea></label>
+<div class="row"><button type="button" class="btn" id="shX">やめる</button><button class="btn pri" type="submit">保存する</button></div></form></div>
+
+<div class="sheet" id="csvS" hidden><div class="card"><h2>CSV</h2><p class="mute" style="margin-top:0">自動でコピーできなかったので、下を長押しして全部コピーしてください。</p>
+<textarea id="csvT" rows="8" readonly></textarea><button class="btn" id="csvX" type="button" style="width:100%;margin-top:10px">閉じる</button></div></div>
+
+<div class="ring" id="ring" hidden><div><p class="rk" id="rgK">タイマー</p><p class="rt" id="rgT"></p><button class="btn" id="rgS" type="button">止める</button></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const LS={get(k,d){try{const v=localStorage.getItem('hk.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('hk.'+k,JSON.stringify(v))}catch(e){}}};
+const CATS=['農業','醸造','その他'];
+const KIND={sw:'計測',timer:'タイマー',count:'カウント',memo:'メモ',calc:'計算'};
+const S={db:null,user:null,uid:null,names:{}};
+let sw=LS.get('sw',{acc:0,start:0,laps:[]}),timers=LS.get('timers',[]),alarms=[],counters=[],records=[],filter='すべて',sheetCtx=null,cat=LS.get('cat','農業');
+const fired={},dirty={},deb={},chains={};
+
+function fmt(ms,tenth){ms=Math.max(0,ms);const h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s=Math.floor(ms/1000)%60,d=Math.floor(ms/100)%10;return (h?h+':'+p2(m):p2(m))+':'+p2(s)+(tenth?'.'+d:'')}
+let tt;function note(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3500)}
+function errMsg(e){const c=e&&e.code;note(c==='invalid_argument'?'保存できませんでした。共有の権限（コントリビューター以上）を確認してください':c==='quota_exceeded'?'保存できる量がいっぱいです。古い記録を消してください':'保存に失敗しました。電波を確認してもう一度お試しください')}
+function enqueue(k,fn){chains[k]=(chains[k]||Promise.resolve()).then(fn).catch(errMsg);return chains[k]}
+function armed(btn,fn){if(btn.dataset.armed){delete btn.dataset.armed;fn();return}const old=btn.textContent;btn.dataset.armed='1';btn.textContent='もう一度押す';setTimeout(()=>{if(btn.isConnected&&btn.dataset.armed){delete btn.dataset.armed;btn.textContent=old}},3000)}
+
+/* ---------- 画面切り替え ---------- */
+const VIEWS=['records','stopwatch','timer','alarm','counter','calc'];
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'records';document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
+addEventListener('hashchange',route);
+
+/* ---------- 音 ---------- */
+let actx=null,ringIv=null;
+function audio(){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
+document.addEventListener('pointerdown',audio,{once:false,passive:true});
+function beep(){if(!actx)return;const t=actx.currentTime;[0,.25,.5].forEach(o=>{const os=actx.createOscillator(),g=actx.createGain();os.type='square';os.frequency.value=880;g.gain.setValueAtTime(.0001,t+o);g.gain.exponentialRampToValueAtTime(.25,t+o+.01);g.gain.exponentialRampToValueAtTime(.0001,t+o+.18);os.connect(g).connect(actx.destination);os.start(t+o);os.stop(t+o+.2)})}
+function ring(k,title){$('#rgK').textContent=k;$('#rgT').textContent=title;$('#ring').hidden=false;beep();clearInterval(ringIv);ringIv=setInterval(beep,1200);try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){}}
+$('#rgS').onclick=()=>{clearInterval(ringIv);ringIv=null;$('#ring').hidden=true;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}};
+
+/* ---------- 画面を消さない ---------- */
+let wl=null;
+$('#wake').onclick=async()=>{try{if(wl){await wl.release();wl=null}else{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;$('#wake').classList.remove('on')})}}catch(e){note('このスマホでは画面の常時点灯が使えません。設定で自動ロックを長めにしてください')}$('#wake').classList.toggle('on',!!wl)};
+
+/* ---------- ストップウォッチ ---------- */
+const swNow=()=>sw.acc+(sw.start?Date.now()-sw.start:0);
+function swRender(){$('#swT').textContent=fmt(swNow(),true);const g=$('#swGo');g.textContent=sw.start?'一時停止':(sw.acc?'再開':'スタート');g.className='btn '+(sw.start?'stop':'go');$('#swLap').disabled=!sw.start;$('#swLaps').innerHTML=sw.laps.map((l,i)=>`<li><span>ラップ ${sw.laps.length-i}</span><b>${fmt(l.split,true)}</b><span class="mute">${fmt(l.total,true)}</span></li>`).join('')}
+$('#swGo').onclick=()=>{if(sw.start){sw.acc+=Date.now()-sw.start;sw.start=0}else sw.start=Date.now();LS.set('sw',sw);swRender()};
+$('#swLap').onclick=()=>{const t=swNow(),pv=sw.laps[0]?sw.laps[0].total:0;sw.laps.unshift({total:t,split:t-pv});LS.set('sw',sw);swRender()};
+$('#swReset').onclick=e=>armed(e.currentTarget,()=>{sw={acc:0,start:0,laps:[]};LS.set('sw',sw);swRender()});
+$('#swSave').onclick=()=>{const ms=swNow();if(!ms){note('まだ計測していません');return}openSheet({kind:'sw',ms,title:'計測を記録',valText:fmt(ms,true),note:sw.laps.length?'ラップ：'+sw.laps.slice().reverse().map(l=>fmt(l.split,true)).join(' / '):''})};
+
+/* ---------- タイマー ---------- */
+const PRE=[['1分',60],['3分',180],['5分',300],['10分',600],['15分',900],['30分',1800],['1時間',3600]];
+$('#tPre').innerHTML=PRE.map(([l,s])=>`<button class="chip" type="button" data-s="${s}">${l}</button>`).join('');
+$('#tPre').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=+b.dataset.s;$('#tH').value=Math.floor(s/3600);$('#tM').value=Math.floor(s/60)%60;$('#tS').value=s%60};
+const tRemain=t=>t.endAt?Math.max(0,t.endAt-Date.now()):t.remain;
+const saveT=()=>LS.set('timers',timers);
+function tCard(t){const r=tRemain(t),pct=t.total?100*(1-r/t.total):0;return `<li class="card tcard ${t.done?'done':''} ${t.endAt?'run':''}" data-id="${esc(t.id)}"><div class="tl"><b>${esc(t.label||'タイマー')}</b><span class="mute">${fmt(t.total)}</span></div><div class="tv" data-tv>${t.done?'終了':fmt(Math.ceil(r/1000)*1000)}</div><div class="bar"><i data-bar style="width:${pct.toFixed(1)}%"></i></div><div class="row"><button class="btn sm ${t.endAt?'stop':'go'}" data-a="tog">${t.done?'もう一度':t.endAt?'一時停止':'再開'}</button><button class="btn sm" data-a="reset">リセット</button><button class="btn sm" data-a="save">記録</button><button class="btn sm" data-a="del">削除</button></div></li>`}
+function renderTimers(){$('#tList').innerHTML=timers.length?timers.map(tCard).join(''):'<li class="empty">タイマーはまだありません。いくつでも同時に動かせます。</li>'}
+$('#tAdd').onclick=()=>{const tot=((+$('#tH').value||0)*3600+(+$('#tM').value||0)*60+(+$('#tS').value||0))*1000;if(tot<=0){note('時間を入れてください');return}timers.unshift({id:rid(),label:$('#tLabel').value.trim(),total:tot,remain:tot,endAt:Date.now()+tot,done:false});$('#tLabel').value='';saveT();renderTimers()};
+$('#tList').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-id]').dataset.id,t=timers.find(x=>x.id===id);if(!t)return;const a=b.dataset.a,now=Date.now();
+ if(a==='tog'){if(t.endAt){t.remain=t.endAt-now;t.endAt=0}else if(t.done){t.done=false;t.remain=t.total;t.endAt=now+t.total}else t.endAt=now+t.remain}
+ else if(a==='reset'){t.endAt=0;t.remain=t.total;t.done=false}
+ else if(a==='save'){const ms=t.total-tRemain(t);openSheet({kind:'timer',ms,label:t.label,title:'タイマーを記録',valText:fmt(ms)});return}
+ else if(a==='del'){armed(b,()=>{timers=timers.filter(x=>x!==t);saveT();renderTimers()});return}
+ saveT();renderTimers()};
+
+/* ---------- アラーム ---------- */
+function renderAlarms(){const l=alarms.slice().sort((a,b)=>a.time<b.time?-1:1);$('#aList').innerHTML=l.length?l.map(a=>`<li class="card al ${a.on?'':'off'}" data-id="${esc(a.id)}"><span class="t">${esc(a.time)}</span><span class="lb">${esc(a.label||'アラーム')}</span><button class="btn sm ${a.on?'go':''}" data-a="tog">${a.on?'オン':'オフ'}</button><button class="btn sm" data-a="del">削除</button></li>`).join(''):'<li class="empty">アラームはまだありません。</li>'}
+function saveAlarms(){renderAlarms();if(S.db&&S.uid){const list=alarms.map(a=>({...a}));enqueue('alarms',()=>S.db.collection('data/users/'+S.uid).doc('alarms').set({list}))}else LS.set('alarms',alarms)}
+$('#aAdd').onclick=()=>{const t=$('#aTime').value;if(!/^\d\d:\d\d$/.test(t)){note('時刻を入れてください');return}alarms.push({id:rid(),time:t,label:$('#aLabel').value.trim(),on:true});$('#aLabel').value='';saveAlarms();note(t+' にアラームを入れました')};
+$('#aList').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-id]').dataset.id,a=alarms.find(x=>x.id===id);if(!a)return;if(b.dataset.a==='tog'){a.on=!a.on;saveAlarms()}else armed(b,()=>{alarms=alarms.filter(x=>x!==a);saveAlarms()})};
+
+/* ---------- カウンター ---------- */
+function renderCounters(){$('#cList').innerHTML=counters.length?counters.map(c=>`<div class="card" data-id="${esc(c.id)}"><div class="tl"><b>${esc(c.name)}</b><span class="mute">${(+c.step||1)>1?'1回 +'+esc(c.step):''}</span></div><div class="cv">${esc(c.value??0)}</div><button class="btn go plus" data-a="inc">+${esc(c.step||1)}</button><div class="row"><button class="btn sm" data-a="dec">−</button><button class="btn sm" data-a="save">記録</button></div><div class="row" style="margin-top:8px"><button class="btn sm" data-a="reset">0に戻す</button><button class="btn sm" data-a="del">削除</button></div></div>`).join(''):'<p class="empty" style="grid-column:1/-1">カウンターはまだありません。数えたいものをいくつでも追加できます。</p>'}
+function setCount(c,v){c.value=Math.max(0,v);renderCounters();if(S.db){const id=c.id;dirty[id]=c.value;clearTimeout(deb[id]);deb[id]=setTimeout(()=>{const val=dirty[id];enqueue('c'+id,()=>S.db.collection('counters').doc(id).update({value:val})).then(()=>{if(dirty[id]===val)delete dirty[id]})},500)}else LS.set('counters',counters)}
+$('#cAdd').onclick=()=>{const name=$('#cName').value.trim();if(!name){note('数えるものの名前を入れてください');return}const step=Math.max(1,parseInt($('#cStep').value)||1),c={name,step,value:0,order:Date.now()};$('#cName').value='';if(S.db)S.db.collection('counters').add(c).catch(errMsg);else{counters.push({id:rid(),...c});LS.set('counters',counters);renderCounters()}};
+$('#cList').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-id]').dataset.id,c=counters.find(x=>x.id===id);if(!c)return;const a=b.dataset.a,st=+c.step||1;
+ if(a==='inc'){setCount(c,(+c.value||0)+st);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+ else if(a==='dec')setCount(c,(+c.value||0)-st);
+ else if(a==='save')openSheet({kind:'count',count:+c.value||0,label:c.name,title:'カウントを記録',valText:(+c.value||0)+''});
+ else if(a==='reset')armed(b,()=>setCount(c,0));
+ else if(a==='del')armed(b,()=>{if(S.db)S.db.collection('counters').doc(id).delete().catch(errMsg);else{counters=counters.filter(x=>x!==c);LS.set('counters',counters);renderCounters()}})};
+
+/* ---------- 記録 ---------- */
+const WD='日月火水木金土';
+const dayKey=t=>{const d=new Date(t);return `${d.getFullYear()}/${p2(d.getMonth()+1)}/${p2(d.getDate())}（${WD[d.getDay()]}）`};
+const hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const valOf=r=>r.kind==='count'?(r.count??0)+'':r.kind==='calc'?(r.result||''):(r.kind==='memo'?'':fmt(r.ms||0));
+const nameOf=id=>id&&S.names[id]||'';
+/* 区分ごとの記録項目： [項目名, [[欄名, 'text'|'num'|'sel', 選択肢]]] */
+const ITEMS={
+ '農業':[
+  ['作業',[['作業','sel',['剪定','誘引','芽かき','摘心','除葉','草刈り','施肥','収穫','片付け','その他']],['場所・列','text'],['人数','num'],['時間(h)','num']]],
+  ['防除',[['薬剤','text'],['倍数','num'],['散布液(L)','num'],['場所・列','text'],['対象','text']]],
+  ['収穫',[['品種','text'],['場所・列','text'],['重さ(kg)','num'],['コンテナ','num'],['Brix','num']]],
+  ['生育観察',[['品種・場所','text'],['生育ステージ','sel',['萌芽','展葉','開花','結実','ベレゾン','成熟','落葉']],['病害虫','text']]]],
+ '醸造':[
+  ['醸造作業',[['作業','sel',['除梗・破砕','プレス','酵母添加','ピジャージュ','ルモンタージュ','補糖','亜硫酸添加','澱引き','アッサンブラージュ','ティラージュ','デゴルジュマン','瓶詰め','その他']],['キュベ・タンク','text'],['量(L)','num']]],
+  ['発酵・分析',[['キュベ・タンク','text'],['品温(℃)','num'],['Brix','num'],['比重','num'],['pH','num'],['総酸(g/L)','num'],['遊離SO₂(ppm)','num'],['アルコール(%)','num']]],
+  ['瓶詰め',[['キュベ・商品','text'],['本数','num'],['容量(mL)','num']]],
+  ['テイスティング',[['キュベ・商品','text'],['見た目','text'],['香り','text'],['味わい','text']]]],
+ 'その他':[]};
+const itemsOf=c=>ITEMS[c]||[];
+const fText=f=>f?Object.entries(f).map(([k,v])=>k+'：'+v).join('・'):'';
+let ifil='';
+function renderFil(){$('#rFil').innerHTML=['すべて',...CATS].map(c=>`<button class="chip ${c===filter?'on':''}" type="button" data-c="${c}">${c}</button>`).join('');const its=itemsOf(filter);$('#rItem').hidden=!its.length;$('#rItem').innerHTML=its.length?['すべての項目',...its.map(i=>i[0])].map((n,i)=>`<button class="chip ${(i?n:'')===ifil?'on':''}" type="button" data-i="${i?esc(n):''}">${esc(n)}</button>`).join(''):''}
+$('#rFil').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;filter=b.dataset.c;ifil='';renderFil();renderRecords()};
+$('#rItem').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;ifil=b.dataset.i;renderFil();renderRecords()};
+const shown=()=>records.filter(r=>(filter==='すべて'||r.cat===filter)&&(!ifil||r.item===ifil));
+function renderRecords(){const l=shown();if(!l.length){$('#rList').innerHTML='<p class="empty">記録はまだありません。「記録を追加」や、計測・タイマー・カウンター・計算の「記録」から保存できます。</p>';return}let last='',h='';for(const r of l){const k=dayKey(r.at);if(k!==last){h+=`<p class="day">${esc(k)}</p>`;last=k}const who=nameOf(r.by),ft=fText(r.f),sub=r.item||(r.kind!=='memo'?KIND[r.kind]:'')||'';h+=`<div class="rec" data-id="${esc(r.id)}"><span class="tm">${hm(r.at)}</span><div><span class="tag">${esc(r.cat)}</span><span class="mute" style="font-size:13px">${esc(sub)}</span><div>${esc(r.label||(r.item?'':'（名前なし）'))} <span class="v">${esc(valOf(r))}</span></div>${ft?`<p style="color:var(--ink)">${esc(ft)}</p>`:''}${r.note?`<p>${esc(r.note)}</p>`:''}${who?`<p>${esc(who)}</p>`:''}</div><button class="btn sm" data-a="del">削除</button></div>`}$('#rList').innerHTML=h}
+$('#rList').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-id]').dataset.id;armed(b,()=>{if(S.db)S.db.collection('records').doc(id).delete().catch(errMsg);else{records=records.filter(r=>r.id!==id);LS.set('records',records);renderRecords()}})};
+function addRecord(r){r.at=Date.now();r.by=S.uid||'';if(S.db)return S.db.collection('records').add(r).then(()=>note('記録しました')).catch(errMsg);records.unshift({id:rid(),...r});LS.set('records',records);renderRecords();note('記録しました')}
+$('#rMemo').onclick=()=>{const c=filter==='すべて'?cat:filter;openSheet({kind:'memo',title:'記録を追加',valText:'',cat:c,item:ifil||LS.get('item.'+c,'')})};
+$('#rCsv').onclick=async()=>{if(!shown().length){note('コピーする記録がありません');return}const csv=csvText();try{await navigator.clipboard.writeText(csv);note('CSVをコピーしました。スプレッドシートに貼り付けできます')}catch(e){$('#csvT').value=csv;$('#csvS').hidden=false}};
+$('#csvX').onclick=()=>$('#csvS').hidden=true;
+async function resolveNames(){if(!S.user||!S.user.profiles)return;const ids=[...new Set(records.map(r=>r.by).filter(x=>x&&!(x in S.names)))];if(!ids.length)return;try{const ps=await S.user.profiles(ids);ids.forEach(i=>S.names[i]=(ps&&ps[i]&&ps[i].name)||'');renderRecords()}catch(e){}}
+renderFil();
+
+/* ---------- 記録シート ---------- */
+let sItem='';
+function setCat(c,item,f){cat=c;LS.set('cat',c);$('#shC').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.c===c));const its=itemsOf(c);if(item===undefined)item=LS.get('item.'+c,'');if(!its.some(i=>i[0]===item))item='';$('#shI').hidden=!its.length;$('#shI').innerHTML=its.length?[['なし'],...its].map(i=>`<button class="chip" type="button" data-it="${i[0]==='なし'?'':esc(i[0])}">${esc(i[0])}</button>`).join(''):'';setItem(item,f)}
+function setItem(item,f){sItem=item;if(sheetCtx&&sheetCtx.kind==='memo')LS.set('item.'+cat,item);$('#shI').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.it===item));const def=(itemsOf(cat).find(i=>i[0]===item)||[0,[]])[1];f=f||{};
+ $('#shF').innerHTML=def.map(([n,t,o],i)=>`<label>${esc(n)}${t==='sel'?`<select data-fi="${i}"><option value=""></option>${o.map(v=>`<option${f[n]===v?' selected':''}>${esc(v)}</option>`).join('')}</select>`:`<input data-fi="${i}" ${t==='num'?'type="number" inputmode="decimal" step="any"':'maxlength="60"'} value="${esc(f[n]??'')}">`}</label>`).join('');$('#shF').hidden=!def.length}
+$('#shC').innerHTML=CATS.map(c=>`<button class="chip" type="button" data-c="${c}">${c}</button>`).join('');
+$('#shC').onclick=e=>{const b=e.target.closest('[data-c]');if(b)setCat(b.dataset.c)};
+$('#shI').onclick=e=>{const b=e.target.closest('[data-it]');if(b)setItem(b.dataset.it)};
+function openSheet(ctx){sheetCtx=ctx;$('#shT').textContent=ctx.title;$('#shV').textContent=ctx.valText||'';$('#shV').hidden=!ctx.valText;$('#shL').value=ctx.label||'';$('#shN').value=ctx.note||'';setCat(ctx.cat||cat,ctx.item!==undefined?ctx.item:(ctx.kind==='memo'?undefined:''),ctx.f);$('#sheet').hidden=false}
+$('#shX').onclick=()=>{$('#sheet').hidden=true;sheetCtx=null};
+$('#sf').onsubmit=e=>{e.preventDefault();const c=sheetCtx;if(!c)return;const def=(itemsOf(cat).find(i=>i[0]===sItem)||[0,[]])[1],f={};$('#shF').querySelectorAll('[data-fi]').forEach(el=>{const v=el.value.trim();if(v!=='')f[def[+el.dataset.fi][0]]=v});
+ const r={kind:c.kind,label:$('#shL').value.trim(),cat,note:$('#shN').value.trim()};if(sItem)r.item=sItem;if(Object.keys(f).length)r.f=f;
+ if(c.kind==='memo'&&!r.label&&!r.note&&!r.f){note('内容か項目を入れてください');return}if(c.ms!=null)r.ms=Math.round(c.ms);if(c.count!=null)r.count=c.count;if(c.result)r.result=c.result;addRecord(r);$('#sheet').hidden=true;sheetCtx=null};
+
+/* ---------- 計算 ---------- */
+const KT=[['den','電卓'],['pest','農薬'],['so2','亜硫酸'],['sug','補糖'],['dose','添加量'],['blend','ブレンド']];
+/* [名前, 種類, 最小倍, 最大倍, 収穫前, 回数, 対象, 単位] 出典：大阪府農作物病害虫防除指針 令和8年版 ぶどう */
+/* 北海道の防除時期：北海道指定有害動植物等総合防除計画（ぶどう） */
+const HK={'べと病':'6月中旬～8月中下旬','黒とう病':'5月上～中旬（休眠期）、6月中旬～7月上中旬','褐斑病':'6月中旬～8月上旬','ブドウスカシバ':'5月中旬、6月中旬～7月中旬','コガネムシ類':'7月上旬～7月中旬','ハダニ類':'7月上旬～8月上旬'};
+const PEST=[
+['ICボルドー66D','殺菌',25,200,'発病前～発病初期','－','べと病（25～200倍）、さび病（50倍）','mL'],
+['ICボルドー48Q','殺菌',25,50,'－','－','べと病','mL'],
+['ジマンダイセン水和剤','殺菌',1000,1000,'収穫45日前まで','2回','べと病・褐斑病・黒とう病・さび病','g'],
+['ペンコゼブ水和剤','殺菌',1000,1000,'収穫45日前まで','2回','べと病・褐斑病・黒とう病・さび病','g'],
+['クプロシールド','殺菌',1000,1000,'発病前～発病初期','－','べと病','mL'],
+['ライメイフロアブル','殺菌',3000,4000,'収穫14日前まで','3回','べと病','mL'],
+['レーバスフロアブル','殺菌',2000,3000,'収穫7日前まで','3回','べと病','mL'],
+['ホライズンドライフロアブル','殺菌',2500,5000,'収穫21日前まで','3回','べと病（2500～5000倍）、褐斑病（2500倍）','g'],
+['エトフィンフロアブル','殺菌',1000,1000,'収穫7日前まで','4回','べと病','mL'],
+['ジャストフィットフロアブル','殺菌',5000,5000,'収穫30日前まで','3回','べと病','mL'],
+['ベンレート水和剤（休眠期）','殺菌',200,500,'休眠期','1回','晩腐病・黒とう病','g'],
+['ベンレート水和剤（生育期）','殺菌',2000,3000,'収穫45日前まで','3回','うどんこ病','g'],
+['アフェットフロアブル','殺菌',2000,2000,'収穫7日前まで','3回','晩腐病・うどんこ病','mL'],
+['オンリーワンフロアブル','殺菌',2000,2000,'収穫前日まで','3回','晩腐病・灰色かび病・うどんこ病・褐斑病・黒とう病・さび病','mL'],
+['ファンタジスタ顆粒水和剤','殺菌',3000,4000,'収穫14日前まで','3回','晩腐病・灰色かび病・黒とう病','g'],
+['スイッチ顆粒水和剤','殺菌',2000,3000,'収穫30日前まで','2回','晩腐病・灰色かび病','g'],
+['ミギワ20フロアブル','殺菌',2000,4000,'収穫前日まで','3回','晩腐病（2000～4000倍）、黒とう病（2000倍）','mL'],
+['フルピカフロアブル','殺菌',2000,3000,'収穫30日前まで','2回','灰色かび病・うどんこ病','mL'],
+['エコショット','殺菌',1000,2000,'収穫前日まで','－','灰色かび病','g'],
+['ゲッター水和剤','殺菌',1000,1500,'収穫45日前まで','1回','灰色かび病','g'],
+['フルーツガードWDG','殺菌',800,800,'収穫30日前まで','3回','灰色かび病','g'],
+['ベランティーフロアブル','殺菌',8000,8000,'収穫前日まで','3回','うどんこ病','mL'],
+['ネクスターフロアブル','殺菌',1500,1500,'収穫7日前まで','3回','褐斑病・黒とう病','mL'],
+['ストロビードライフロアブル','殺菌',2000,3000,'収穫14日前まで','3回','黒とう病','g'],
+['園芸ボルドー','殺菌',500,500,'－','－','黒とう病','g'],
+['スタークル顆粒水溶剤','殺虫',2000,2000,'収穫前日まで','3回','カメムシ類','g'],
+['アルバリン顆粒水溶剤','殺虫',2000,2000,'収穫前日まで','3回','カメムシ類','g'],
+['ダントツ水溶剤','殺虫',2000,4000,'収穫前日まで','3回','カメムシ類・コガネムシ類','g'],
+['テッパン液剤','殺虫',2000,2000,'収穫前日まで','2回','カメムシ類','mL'],
+['モスピラン顆粒水溶剤（劇物）','殺虫',2000,4000,'収穫14日前まで','3回','コガネムシ類','g'],
+['アディオン水和剤','殺虫',2000,3000,'収穫7日前まで','5回','コガネムシ類','g'],
+['フェニックスフロアブル（成虫発生期）','殺虫',4000,4000,'収穫14日前まで','2回','ブドウスカシバ','mL'],
+['フェニックスフロアブル（樹幹・主枝）','殺虫',500,500,'開花期','1回','ブドウスカシバ','mL'],
+['パダンSG水溶剤（劇物）','殺虫',1500,1500,'収穫14日前まで','2回','ブドウスカシバ','g'],
+['石灰硫黄合剤','殺虫',7,40,'発芽前','－','ハダニ類（落葉果樹）','mL'],
+['ダニオーテフロアブル','殺虫',2000,2000,'収穫前日まで','1回','ハダニ類','mL'],
+['スターマイトフロアブル','殺虫',2000,2000,'収穫14日前まで','1回','ハダニ類','mL'],
+['マイトコーネフロアブル','殺虫',1000,1500,'収穫21日前まで','1回','ハダニ類','mL'],
+['コロマイト水和剤','殺虫',2000,2000,'収穫7日前まで','2回','ハダニ類','g'],
+['ダニコングフロアブル','殺虫',2000,2000,'収穫前日まで','1回','ハダニ類','mL']];
+$('#qSel').innerHTML='<option value="">選んでください</option>'+['殺菌','殺虫'].map(t=>`<optgroup label="${t}剤">${PEST.map((p,i)=>p[1]===t?`<option value="${i}">${esc(p[0])}</option>`:'').join('')}</optgroup>`).join('')+'<option value="c">一覧にない薬剤（自分で入力）</option>';
+let qLast=null;
+let ktab=LS.get('ktab','den');
+$('#kTabs').innerHTML=KT.map(([k,l])=>`<button class="chip" type="button" data-t="${k}">${l}</button>`).join('');
+function showK(k){ktab=k;LS.set('ktab',k);document.querySelectorAll('.kp').forEach(e=>e.hidden=e.id!=='k-'+k);$('#kTabs').querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.t===k))}
+$('#kTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)showK(b.dataset.t)};
+const nf=(x,d)=>isFinite(x)?x.toLocaleString('ja-JP',{maximumFractionDigits:d}):'—';
+/* 電卓 */
+const KEYS=['C','⌫','(',')','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+'];
+$('#dKeys').innerHTML=KEYS.map(k=>`<button class="btn ${/[÷×−+=()C⌫]/.test(k)?'op':''} ${k==='='?'pri':''}" type="button" data-k="${k}">${k}</button>`).join('');
+let dx='';
+function ev(s){let i=0;const pk=()=>s[i];
+ const num=()=>{if(pk()==='('){i++;const v=add();if(pk()===')')i++;return v}if(pk()==='-'){i++;return -num()}const j=i;while(i<s.length&&/[\d.]/.test(s[i]))i++;const t=s.slice(j,i),v=parseFloat(t);if(j===i||isNaN(v)||t.split('.').length>2)throw 0;return v};
+ const mul=()=>{let v=num();while(pk()==='*'||pk()==='/'){const o=s[i++],r=num();v=o==='*'?v*r:v/r}return v};
+ const add=()=>{let v=mul();while(pk()==='+'||pk()==='-'){const o=s[i++],r=mul();v=o==='+'?v+r:v-r}return v};
+ const v=add();if(i<s.length||!isFinite(v))throw 0;return v}
+const show=s=>s.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+function dRender(){$('#dExp').textContent=show(dx);let r='';try{r=dx?String(+ev(dx).toFixed(10)):'0'}catch(e){r=$('#dRes').textContent}$('#dRes').textContent=r}
+$('#dKeys').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+ if(k==='C')dx='';else if(k==='⌫')dx=dx.slice(0,-1);
+ else if(k==='='){try{dx=String(+ev(dx).toFixed(10));$('#dExp').textContent='';$('#dRes').textContent=dx;return}catch(e){note('式が途中です');return}}
+ else dx+={'÷':'/','×':'*','−':'-'}[k]||k;dRender()};
+/* 入力の保存と計算 */
+let kv=LS.get('calc',{}),blend=LS.get('blend',[{n:'',l:'',a:'',t:''},{n:'',l:'',a:'',t:''}]);
+document.querySelectorAll('#v-calc [data-k]').forEach(el=>{if(el.tagName==='BUTTON')return;if(kv[el.dataset.k]!=null)el.value=kv[el.dataset.k];el.addEventListener('input',()=>{kv[el.dataset.k]=el.value;LS.set('calc',kv);calc()})});
+const g=k=>parseFloat(kv[k]);
+const OUT={};
+function calc(){
+ const L=g('s_l'),ST=g('s_t'),SC=g('s_c')||0;
+ if(L>0&&ST>0){const P=ST-SC;if(P<=0){$('#o-so2').textContent='足さなくてOK';$('#o-so2b').textContent=`今の${nf(SC,1)}ppmが目標${nf(ST,1)}ppm以上です`;OUT.so2=null}else{const gr=L*P/1000/0.576;$('#o-so2').textContent=nf(gr,1)+' g';$('#o-so2b').textContent=`足すSO₂は ${nf(P,1)} ppm 分`;OUT.so2={label:'亜硫酸添加',item:'醸造作業',f:{作業:'亜硫酸添加','量(L)':String(L)},result:nf(gr,1)+' g',note:`${nf(L,1)} L、今 ${nf(SC,1)} ppm → 目標 ${nf(ST,1)} ppm（+${nf(P,1)} ppm）→ メタ重亜硫酸カリウム ${nf(gr,2)} g`}}}else{$('#o-so2').textContent='—';$('#o-so2b').textContent='';OUT.so2=null}
+ const gl=g('g_l'),gb=g('g_b'),gt=g('g_t'),gf=g('g_f')||0.57,gs=g('g_s')||17;
+ if(gb>0){const pa=gb*gf;$('#o-sug1').textContent=`今の見込みアルコール 約${nf(pa,1)}%`;if(gl>0&&gt>0){const kg=Math.max(0,gt-pa)*gs*gl/1000;$('#o-sug').textContent=nf(kg,2)+' kg';OUT.sug={label:'補糖',item:'醸造作業',f:{作業:'補糖','量(L)':String(gl)},result:nf(kg,2)+' kg',note:`${nf(gl,1)} L、Brix ${nf(gb,1)}（見込み${nf(pa,1)}%）→ 目標${nf(gt,1)}%、係数 ${gf} / ${gs} g/L`}}else{$('#o-sug').textContent='—';OUT.sug=null}}else{$('#o-sug1').textContent='今の見込みアルコール —';$('#o-sug').textContent='—';OUT.sug=null}
+ {const qp=kv.q_p||'',P_=qp!==''&&qp!=='c'?PEST[+qp]:null;$('#qCustom').hidden=qp!=='c';
+  if(qp!==qLast){qLast=qp;if(P_){kv.q_x=String(P_[2]);$('[data-k="q_x"]').value=kv.q_x;LS.set('calc',kv)}}
+  const rng=p=>p[2]===p[3]?nf(p[2],0)+'倍':nf(p[2],0)+'～'+nf(p[3],0)+'倍';
+  $('#qInfo').hidden=!P_;if(P_)$('#qInfo').innerHTML=`<p><b>${esc(P_[1])}剤</b>　希釈 <b>${rng(P_)}</b></p><p>使用時期：${esc(P_[4])}　回数：${esc(P_[5])}</p><p class="mute">${esc(P_[6])}</p>`+(()=>{const h=/発芽前|休眠期/.test(P_[4])?[['越冬病害虫','4月下旬～5月下旬（休眠期）']]:Object.entries(HK).filter(([k])=>P_[6].includes(k));return h.length?`<p style="margin-top:6px"><b>北海道の防除時期</b><br>${h.map(([k,v])=>esc(k)+'：'+esc(v)).join('<br>')}</p>`:''})();
+  const nm=P_?P_[0]:(kv.q_n||'').trim(),x=g('q_x'),un=kv.q_u==='g'||kv.q_u==='mL'?kv.q_u:(P_?P_[7]:(/フロアブル|乳剤|液剤|SE|SC|合剤|ボルドー/.test(nm)?'mL':'g'));
+  const out=P_&&x>0&&(x<P_[2]||x>P_[3]);$('#qWarn').hidden=!out;if(out)$('#qWarn').textContent=`${nf(x,0)}倍は一覧の範囲（${rng(P_)}）の外です。ラベルを確認してください。`;
+  const md=kv.q_m||'vol';$('#qVol').hidden=md!=='vol';$('#qArea').hidden=md!=='area';$('#qMode').querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.qm===md));
+  const ar=g('q_a'),r10=g('q_r'),L=md==='vol'?g('q_l'):ar*r10/10,tk=g('q_t');
+  if(x>0&&L>0){const amt=L*1000/x,d=amt<10?1:0;let t2=`散布液 ${nf(L,1)} L`+(md==='area'?`（${nf(ar,1)} a × 10aあたり${nf(r10,0)} L）`:'');
+   if(tk>0){const n=Math.ceil(L/tk),last=L-tk*(n-1);t2+=`<br>タンク${nf(tk,0)} L 1杯に ${nf(tk*1000/x,tk*1000/x<10?1:0)} ${un}・${n}杯`+(n>1&&last<tk?`（最後の1杯は ${nf(last,1)} L に ${nf(last*1000/x,1)} ${un}）`:'')}
+   $('#o-pest').textContent=nf(amt,d)+' '+un;$('#o-pest2').innerHTML=t2;
+   OUT.pest={label:'',item:'防除',f:Object.fromEntries(Object.entries({薬剤:nm,倍数:String(x),'散布液(L)':String(+L.toFixed(1)),対象:P_?P_[6]:''}).filter(e=>e[1])),result:nf(amt,d)+' '+un,cat:'農業',note:[md==='area'?`面積 ${nf(ar,1)} a`:'',P_?`登録：${P_[4]}・${P_[5]}`:''].filter(Boolean).join('、')}}
+  else{$('#o-pest').textContent='—';$('#o-pest2').textContent='';OUT.pest=null}}
+ const pl=g('p_l'),pp=g('p_p'),pr=g('p_r')||0,pf=g('p_f')||4,pb=g('p_b')||750;
+ if(pl>0&&pp>0){const need=Math.max(0,pp*pf-pr),kg=need*pl/1000,perB=need*pb/1000,up=need/gs;$('#o-sp').textContent=kg>=1?nf(kg,2)+' kg':nf(kg*1000,0)+' g';$('#o-sp2').textContent=`1Lあたり ${nf(need,1)} g・1本（${nf(pb,0)}mL）あたり ${nf(perB,1)} g・アルコールは約 +${nf(up,1)}%`;OUT.sp={label:'瓶内二次の補糖',item:'醸造作業',f:{作業:'ティラージュ','量(L)':String(pl)},result:$('#o-sp').textContent,note:`${nf(pl,1)} L、目標${nf(pp,1)}気圧、残糖${nf(pr,1)} g/L、係数${pf} g/L → ${nf(need,1)} g/L（1本${nf(perB,1)} g）、アルコール約+${nf(up,1)}%`}}else{$('#o-sp').textContent='—';$('#o-sp2').textContent='';OUT.sp=null}
+ const dl=g('d_l'),dv=g('d_v'),du=kv.d_u||'ghl';if(dl>0&&dv>0){const f={ghl:[dl/100,'g'],mgl:[dl/1000,'g'],gl:[dl,'g'],mlhl:[dl/100,'mL']}[du],amt=dv*f[0];const ul={ghl:'g/hL',mgl:'mg/L',gl:'g/L',mlhl:'mL/hL'}[du];$('#o-dose').textContent=nf(amt,2)+' '+f[1];OUT.dose={label:(kv.d_n||'資材')+'の添加',item:'醸造作業',f:{作業:/酵母/.test(kv.d_n||'')?'酵母添加':'その他','量(L)':String(dl)},result:nf(amt,2)+' '+f[1],note:`${nf(dl,1)} L に ${nf(dv,2)} ${ul}`}}else{$('#o-dose').textContent='—';OUT.dose=null}
+ const rows=blend.map(r=>({n:r.n,l:parseFloat(r.l),a:parseFloat(r.a),t:parseFloat(r.t)})).filter(r=>r.l>0),tot=rows.reduce((s,r)=>s+r.l,0);
+ if(tot>0){const avg=k=>{const rr=rows.filter(r=>isFinite(r[k]));const v=rr.reduce((s,r)=>s+r.l,0);return v>0&&v===tot?rr.reduce((s,r)=>s+r[k]*r.l,0)/tot:NaN};const A=avg('a'),T=avg('t'),bt=Math.floor(tot/0.75);
+  const parts=rows.map(r=>`${esc(r.n||'（名前なし）')} ${nf(100*r.l/tot,1)}%`).join('、');
+  $('#o-blend').innerHTML=`<p class="mute">合計の量</p><p class="n">${nf(tot,1)} L</p><p>アルコール ${isFinite(A)?nf(A,2)+'%':'—'}　酸 ${isFinite(T)?nf(T,2)+' g/L':'—'}</p><p>750mLで約 ${nf(bt,0)} 本分</p><p class="mute" style="margin-top:6px">${parts}</p>`;
+  OUT.blend={label:'ブレンド',item:'醸造作業',f:{作業:'アッサンブラージュ','量(L)':String(+tot.toFixed(2))},result:nf(tot,1)+' L',note:`${rows.map(r=>`${r.n||'（名前なし）'} ${nf(r.l,1)}L`).join(' + ')} → Alc ${isFinite(A)?nf(A,2)+'%':'—'}、酸 ${isFinite(T)?nf(T,2)+' g/L':'—'}、750mL約${bt}本`}}
+ else{$('#o-blend').innerHTML='<p class="mute">量を入れると計算します</p>';OUT.blend=null}}
+function renderBlend(){$('#bRows').innerHTML=blend.map((r,i)=>`<div class="brow" data-i="${i}"><input data-f="n" maxlength="30" placeholder="名前（例：混醸①）" value="${esc(r.n)}" aria-label="名前"><input data-f="l" type="number" inputmode="decimal" value="${esc(r.l)}" placeholder="量 L" aria-label="量"><input data-f="a" type="number" inputmode="decimal" value="${esc(r.a)}" placeholder="Alc %" aria-label="アルコール"><input data-f="t" type="number" inputmode="decimal" value="${esc(r.t)}" placeholder="酸 g/L" aria-label="酸"><button class="btn sm" type="button" data-del aria-label="行を消す">×</button></div>`).join('')}
+$('#bRows').addEventListener('input',e=>{const el=e.target.closest('[data-f]');if(!el)return;blend[+el.closest('[data-i]').dataset.i][el.dataset.f]=el.value;LS.set('blend',blend);calc()});
+$('#bRows').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;blend.splice(+e.target.closest('[data-i]').dataset.i,1);if(!blend.length)blend.push({n:'',l:'',a:'',t:''});LS.set('blend',blend);renderBlend();calc()});
+$('#bAdd').onclick=()=>{blend.push({n:'',l:'',a:'',t:''});LS.set('blend',blend);renderBlend()};
+$('#v-calc').addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(!b)return;const o=OUT[b.dataset.save];if(!o){note('先に数字を入れてください');return}openSheet({kind:'calc',title:'計算を記録',valText:o.result,label:o.label,note:o.note,result:o.result,cat:o.cat||'醸造',item:o.item||'',f:o.f})});
+$('#qMode').onclick=e=>{const b=e.target.closest('[data-qm]');if(!b)return;kv.q_m=b.dataset.qm;LS.set('calc',kv);calc()};
+function showSg(k){LS.set('sg',k);$('#sg-alc').hidden=k!=='alc';$('#sg-sp').hidden=k!=='sp';$('#sgTabs').querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.sg===k))}
+$('#sgTabs').onclick=e=>{const b=e.target.closest('[data-sg]');if(b)showSg(b.dataset.sg)};
+qLast=kv.q_p||'';showSg(LS.get('sg','alc'));showK(ktab);renderBlend();calc();dRender();
+
+/* ---------- 毎秒の動き ---------- */
+setInterval(()=>{
+ if(sw.start)$('#swT').textContent=fmt(swNow(),true);
+ let ch=false;
+ for(const t of timers){if(!t.endAt)continue;const r=tRemain(t),el=document.querySelector(`#tList [data-id="${t.id}"]`);
+  if(r<=0){t.endAt=0;t.remain=0;t.done=true;ch=true;ring('タイマー終了',t.label||fmt(t.total))}
+  else if(el){el.querySelector('[data-tv]').textContent=fmt(Math.ceil(r/1000)*1000);el.querySelector('[data-bar]').style.width=(100*(1-r/t.total)).toFixed(1)+'%'}}
+ if(ch){saveT();renderTimers()}
+ const d=new Date(),now=p2(d.getHours())+':'+p2(d.getMinutes()),key=d.toDateString()+now;
+ for(const a of alarms)if(a.on&&a.time===now&&fired[a.id]!==key){fired[a.id]=key;ring('アラーム '+a.time,a.label||'時間です')}
+},200);
+
+/* ---------- 保存先（共有 or この端末） ---------- */
+function localMode(){counters=LS.get('counters',[]);records=LS.get('records',[]);alarms=LS.get('alarms',[]);renderCounters();renderRecords();renderAlarms()}
+function init(){route();swRender();renderTimers();localMode()}
+init();
+
+/* ---------- 保存・バックアップ（配布版） ---------- */
+function csvText(){const l=shown();const d=t=>{const x=new Date(t);return `${x.getFullYear()}/${p2(x.getMonth()+1)}/${p2(x.getDate())} ${hm(t)}`};return [['日時','区分','項目','内容','値','詳細','メモ'],...l.map(r=>[d(r.at),r.cat,r.item||(r.kind!=='memo'?KIND[r.kind]:''),r.label,valOf(r),fText(r.f),r.note])].map(row=>row.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n')}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const today=()=>{const d=new Date();return `${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}`};
+$('#rCsvDl').onclick=()=>{if(!shown().length){note('保存する記録がありません');return}dl(`記録_${today()}.csv`,'\uFEFF'+csvText(),'text/csv')};
+$('#rBak').onclick=()=>{const o={app:'hatake-kura',v:1,at:Date.now(),data:{}};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('hk.'))o.data[k]=localStorage.getItem(k)}}catch(e){note('バックアップを作れませんでした');return}dl(`畑と蔵_バックアップ_${today()}.json`,JSON.stringify(o),'application/json');note('バックアップを保存しました')};
+$('#rRes').onclick=e=>armed(e.currentTarget,()=>$('#rFile').click());
+$('#rFile').onchange=async()=>{const f=$('#rFile').files[0];$('#rFile').value='';if(!f)return;try{const o=JSON.parse(await f.text());if(!o||o.app!=='hatake-kura'||typeof o.data!=='object')throw 0;for(const[k,v]of Object.entries(o.data))if(k.startsWith('hk.')&&typeof v==='string')localStorage.setItem(k,v);note('バックアップから戻しました');setTimeout(()=>location.reload(),800)}catch(e){note('このファイルは読み込めませんでした')}};
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('app-sw.js').catch(()=>{});
+
+/* ---------- 音声入力（Web Speech API・ja-JP） ----------
+   使えないブラウザではボタンを作らないので、手入力の画面は前のまま */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+/* 聞き取った文から数字を1つだけ取り出す。無い・2つ以上あるときは null（まちがった数字を入れない） */
+function numFrom(t){
+ const s=String(t).normalize('NFKC').replace(/[−ー](?=\d)/g,'-').replace(/マイナス\s*/g,'-').replace(/(\d),(?=\d{3})/g,'$1').replace(/([\d〇零一二三四五六七八九十])\s*(?:点|てん|テン)\s*(?=[\d〇零一二三四五六七八九])/g,'$1.');
+ const m=(s.match(/-?[\d〇零一二三四五六七八九十百千万.]+/g)||[]).filter(x=>/[^.-]/.test(x));
+ if(m.length!==1)return null;
+ const neg=m[0][0]==='-',b=m[0].replace('-','').replace(/\.$/,''),D={'〇':0,'零':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9},U={'十':10,'百':100,'千':1000};
+ let tot=0,sec=0,cur='';
+ const val=d=>{if(cur==='')return d;if(!/^\d+(\.\d+)?$/.test(cur))return NaN;const v=+cur;cur='';return v};
+ for(const c of b){if(c in U)sec+=val(1)*U[c];else if(c==='万'){const v=sec+val(sec?0:1);tot+=v*10000;sec=0}else cur+=c in D?D[c]:c}
+ const v=tot+sec+val(0);
+ return isFinite(v)?(neg?-1:1)*+v.toFixed(6):null}
+if(SR){
+ const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg>';
+ let A=null,off=false;
+ const nameFor=el=>{const l=el.closest('label'),n=l&&[...l.childNodes].find(x=>x.nodeType===3&&x.data.trim());return el.getAttribute('aria-label')||(n?n.data.trim():'入力')};
+ const addMic=el=>{if(off||el.closest('.vw'))return;const n=nameFor(el);el.setAttribute('aria-label',n);const w=document.createElement('span');w.className='vw';el.before(w);w.append(el);
+  if(el.type!=='number'){const l=w.closest('.g2>label');if(l)l.classList.add('wide')}
+  const b=document.createElement('button');b.type='button';b.className='mic';b.innerHTML=MIC;b.setAttribute('aria-label',n+'を声で入れる');b.setAttribute('aria-pressed','false');w.append(b)};
+ const scan=()=>document.querySelectorAll('#tLabel,#aLabel,#cName,#shL,#shN,#shF input,#v-calc label input,#bRows [data-f="n"]').forEach(addMic);
+ const offAll=msg=>{off=true;document.querySelectorAll('.mic').forEach(b=>b.remove());$('#vNote').hidden=true;note(msg)};
+ const put=(el,t)=>{t=t.trim();if(!t)return false;
+  if(el.type==='number'){const v=numFrom(t);if(v===null||(el.min!==''&&v<+el.min)){note('数字を1つだけ、はっきり話してください（聞こえた言葉：'+t+'）');return false}
+   el.value=v;note(nameFor(el)+'：'+v+' と入れました。合っているか確かめてください')}
+  else{t=t.replace(/。$/,'');const old=el.value.trimEnd(),j=old?old+(/[、。\n]$/.test(old)?'':'、')+t:t,mx=el.maxLength>0?el.maxLength:1e6;el.value=j.slice(0,mx);note(j.length>mx?'長いので'+mx+'文字までにしました':'「'+t+'」と入れました')}
+  el.dispatchEvent(new Event('input',{bubbles:true}));return true};
+ const finish=(a,save)=>{if(A!==a)return;A=null;clearInterval(a.iv);a.b.classList.remove('on');a.b.setAttribute('aria-pressed','false');
+  try{a.r.onresult=a.r.onerror=a.r.onend=a.r.onstart=null;a.r.abort()}catch(e){}
+  if(!save||!a.el.isConnected||!a.el.offsetParent)return;
+  if(a.txt)put(a.el,a.txt);else if(!a.said)note('声が聞き取れませんでした。もう一度押すか、手で入れてください')};
+ const say=(a,m)=>{a.said=true;note(m)};
+ function listen(el,b){
+  const r=new SR(),a={r,el,b,txt:'',said:false,t0:Date.now(),last:0,started:false,stopAt:0};
+  r.lang='ja-JP';r.continuous=false;r.interimResults=true;r.maxAlternatives=1;A=a;
+  r.onstart=()=>{a.started=true;a.t0=Date.now();note('話してください（もう一度押すと終わり）')};
+  r.onresult=e=>{let fin='',mid='';for(const x of e.results){if(x.isFinal)fin=x[0].transcript;else mid+=x[0].transcript}a.txt=fin||mid;a.last=Date.now();if(a.txt)note('聞き取り中：'+a.txt)};
+  r.onerror=e=>{const c=e.error;
+   if(c==='service-not-allowed'||c==='language-not-supported'){a.said=true;a.txt='';finish(a,false);offAll('この開き方では音声入力が使えません。今までどおり手で入れてください');return}
+   if(c==='not-allowed')say(a,'マイクが使えません。ブラウザの設定でこのページのマイクを許可してください');
+   else if(c==='audio-capture')say(a,'マイクが見つかりません');
+   else if(c==='network')say(a,'電波が弱く、音声入力が使えません。手で入れてください')};
+  r.onend=()=>finish(a,true);
+  b.classList.add('on');b.setAttribute('aria-pressed','true');
+  /* 始まらない・終わらないブラウザがあるので、こちらでも時間を見て止める */
+  a.iv=setInterval(()=>{const n=Date.now();
+   if(!a.started){if(n-a.t0>15000){say(a,'音声入力が始まりませんでした。手で入れてください');finish(a,false)}return}
+   if(a.stopAt){if(n-a.stopAt>2500)finish(a,true);return}
+   if(a.last?n-a.last>3000:n-a.t0>10000)halt(a)},300);
+  try{r.start()}catch(e){say(a,'音声入力を始められませんでした。手で入れてください');finish(a,false)}}
+ function halt(a){a.stopAt=a.stopAt||Date.now();try{a.r.stop()}catch(e){finish(a,true)}}
+ document.addEventListener('click',e=>{const b=e.target.closest('.mic');if(!b)return;e.preventDefault();
+  if(A&&A.b===b){if(A.started)halt(A);else finish(A,false);return}
+  if(A)finish(A,true);
+  if(!navigator.onLine){note('電波がないときは音声入力が使えません。手で入れてください');return}
+  listen(b.parentElement.querySelector('input,textarea'),b)});
+ /* 聞き取り中に保存や計算の「記録」を押したら、先に文字を入れて確かめてもらう */
+ const guard=e=>{if(!A)return;const b=e.target.closest&&e.target.closest('.pri,.go,[data-c],[data-it],[data-del],#bAdd');if(!b)return;const a=A;e.preventDefault();e.stopPropagation();finish(a,true);if(!a.txt)note('聞き取りを止めました。もう一度押してください')};
+ document.addEventListener('click',guard,true);
+ $('#sf').addEventListener('submit',e=>{if(!A)return;e.preventDefault();e.stopImmediatePropagation();finish(A,true)},true);
+ $('#shX').addEventListener('click',()=>{if(A)finish(A,false)});
+ addEventListener('hashchange',()=>{if(A)finish(A,false)});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&A)finish(A,false)});
+ new MutationObserver(scan).observe($('#shF'),{childList:true});
+ new MutationObserver(scan).observe($('#bRows'),{childList:true});
+ scan();$('#vNote').hidden=false}
+}
+</script>
+</body></html>
