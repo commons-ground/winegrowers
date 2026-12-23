@@ -10,7 +10,10 @@ const server = http.createServer((q, s) => {
 });
 const flat = t => t.replace(/\s+/g, ' ').trim();
 
+const voice = require('./test-voice.cjs');
+
 (async () => {
+  voice.cases();
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const url = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch();
@@ -19,7 +22,7 @@ const flat = t => t.replace(/\s+/g, ' ').trim();
     await ctx.route(u => u.hostname !== '127.0.0.1', r => r.abort());
     await ctx.addInitScript(() => {
       class Fake {
-        start() { setTimeout(() => { this.onstart?.(); setTimeout(() => {
+        start() { if (window.__err) return setTimeout(() => { this.onerror?.({ error: window.__err }); this.onend?.(); }, 10); setTimeout(() => { this.onstart?.(); setTimeout(() => {
           const r = [{ transcript: window.__say }]; r.isFinal = true;
           this.onresult?.({ results: [r] }); this.onend?.(); }, 30); }, 10); }
         stop() { this.onend?.(); } abort() {}
@@ -55,6 +58,8 @@ const flat = t => t.replace(/\s+/g, ' ').trim();
     for (const [words, want] of [['二百五十リットル', '250'], ['12.5', '12.5'], ['二十三点五', '23.5'], ['千五百', '1500'], ['十から二十', '']]) {
       await set({ s_l: '' }); assert.strictEqual(await speak('[data-k=s_l]', words), want, words); console.log('ok 声', words, want || '（入れない）');
     }
+
+    await voice.screen(p, url);
 
     await p.goto(url + '#records'); await p.locator('#rMemo').click();
     assert.strictEqual(await speak('#shL', 'テスト列の除葉'), 'テスト列の除葉');

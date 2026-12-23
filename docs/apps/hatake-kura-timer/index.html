@@ -102,17 +102,35 @@ nav a.on{color:var(--grape)}
 @keyframes mic{to{opacity:.6}}
 .g2 .wide{grid-column:1/-1}.brow .vw{grid-column:1/-1;margin-top:0}
 @media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+/* 話すボタン：手袋のままで押せる大きさ。どのタブでも同じ場所に置く */
+body{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
+#talk{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:5;padding:8px 12px;background:var(--bg);border-top:1px solid var(--line)}
+#tk{width:100%;height:104px;border:0;border-radius:24px;background:var(--grape);color:light-dark(#fff,#1b0f15);font:inherit;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:16px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#tk svg{width:46px;height:46px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#tk.on{background:var(--red);color:var(--redInk);animation:mic 1.1s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){#tk.on{animation:none}}
+body.vopen{overflow:hidden}body.vopen #talk{z-index:13;bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#vp{position:fixed;inset:0;z-index:12;background:var(--bg);overflow:auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(150px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+#vHeard{margin:0;font-size:20px;color:var(--mute);overflow-wrap:anywhere}
+#vTitle{margin:0;font-size:24px;font-weight:900;color:var(--grape);line-height:1.3}
+#vBig{margin:0;font-size:clamp(44px,15vw,84px);font-weight:900;line-height:1.12;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#vBig.q{font-size:clamp(30px,9vw,48px)}
+#vSub{display:grid;gap:4px;font-size:20px;line-height:1.45}#vSub p{margin:0;overflow-wrap:anywhere}#vSub .warn{color:var(--red);font-weight:700}
+#vBtns{display:grid;gap:12px;margin-top:auto}#vBtns .btn{min-height:76px;font-size:23px;border-radius:18px}
+#vType{font-size:20px;min-height:76px}
+#vTop{display:flex;justify-content:flex-end}#vMute{min-height:48px;font-size:16px}
+#toast{bottom:calc(196px + env(safe-area-inset-bottom))}
 </style></head><body>
 <header><h1>畑と蔵のタイマー</h1><div class="hd"><span class="pill" id="mode">このスマホに保存</span><button class="wake" id="wake" type="button">画面を消さない</button></div></header>
 <main>
 <section class="view" id="v-records" hidden><h2>記録</h2>
+<p class="note" id="tkNote" style="margin:0 0 14px">下の大きな「話す」を押して、そのまま言ってください。<br>「ジマンダイセン1000倍で300リットル」「ピジャージュ20分タイマー」「A列の除葉が終わった」</p>
 <div class="chips" id="rFil"></div>
 <div class="chips" id="rItem" hidden></div>
 <div class="row"><button class="btn pri" id="rMemo" type="button">記録を追加</button><button class="btn" id="rCsv" type="button">CSVをコピー</button></div>
 <div class="row" style="margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);white-space:nowrap"><button class="btn sm" id="rCsvDl" type="button">CSV保存</button><button class="btn sm" id="rBak" type="button">バックアップ</button><button class="btn sm" id="rRes" type="button">戻す</button></div>
 <input type="file" id="rFile" accept="application/json,.json" hidden>
 <p class="note">記録はこのスマホの中だけに保存されます。機種変更やブラウザのデータ削除の前に「バックアップ」でファイルを保存してください。「戻す」でそのファイルから元に戻せます。</p>
-<p class="note" id="vNote" hidden>入力欄の横のマイクを押すと、声で入れられます。話した声は、文字にするためにブラウザの会社（Google、Appleなど）のサーバーへ送られることがあります。人の名前や取引の話は手で入れると安心です。</p>
+<p class="note" id="vNote" hidden>「話す」や、入力欄の横のマイクを押すと、声で入れられます。話した声は、文字にするためにブラウザの会社（Google、Appleなど）のサーバーへ送られることがあります。人の名前や取引の話は手で入れると安心です。</p>
 <div id="rList"></div></section>
 
 <section class="view" id="v-stopwatch" hidden><h2>ストップウォッチ</h2>
@@ -195,6 +213,9 @@ nav a.on{color:var(--grape)}
 
 </main>
 
+<div id="talk"><button id="tk" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg><span id="tkT">話す</span></button></div>
+<div id="vp" role="dialog" aria-label="話した結果" hidden><div id="vTop"><button class="btn sm" id="vMute" type="button"></button></div><p id="vHeard"></p><p id="vTitle"></p><p id="vBig" aria-live="polite"></p><div id="vSub"></div><textarea id="vType" rows="2" maxlength="200" aria-label="話す言葉" placeholder="ここを押して、キーボードのマイクで話す" hidden></textarea><div id="vBtns"></div></div>
+
 <nav>
 <a href="#records"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>記録</a>
 <a href="#stopwatch"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4M12 2v3"/></svg>計測</a>
@@ -219,6 +240,7 @@ nav a.on{color:var(--grape)}
 <div class="ring" id="ring" hidden><div><p class="rk" id="rgK">タイマー</p><p class="rt" id="rgT"></p><button class="btn" id="rgS" type="button">止める</button></div></div>
 <div id="toast" role="status"></div>
 
+<script src="voice.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -549,6 +571,98 @@ if(SR){
  new MutationObserver(scan).observe($('#shF'),{childList:true});
  new MutationObserver(scan).observe($('#bRows'),{childList:true});
  scan();$('#vNote').hidden=false}
+/* ---------- 話すボタン：聞く → voice.js が道具を決める → 計算や記録をして大きく見せる ---------- */
+{
+ const vp=$('#vp'),tk=$('#tk');let pend=null,todo=null,undo=null,R=null,typed=false,mute=LS.get('mute',false);
+ const muteT=()=>{$('#vMute').textContent=mute?'読み上げ：オフ':'読み上げ：オン'};muteT();
+ $('#vMute').onclick=()=>{mute=!mute;LS.set('mute',mute);muteT();if(mute)hush()};
+ const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+ /* 読み上げは、この端末の中の声だけを使う（文を外へ送る声は使わない） */
+ const speak=t=>{if(mute||!t)return;try{const v=speechSynthesis.getVoices().find(v=>/^ja/i.test(v.lang)&&v.localService);if(!v)return;hush();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='ja-JP';speechSynthesis.speak(u)}catch(e){}};
+ try{speechSynthesis.getVoices()}catch(e){}
+ const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+ const show=o=>{vp.hidden=false;document.body.classList.add('vopen');$('#vHeard').textContent=o.heard?'「'+o.heard+'」':'';$('#vTitle').textContent=o.title||'';$('#vBig').textContent=o.big||'';$('#vBig').classList.toggle('q',!!o.q);
+  $('#vSub').innerHTML=(o.sub||[]).filter(Boolean).map(x=>typeof x==='string'?`<p>${esc(x)}</p>`:`<p class="warn">${esc(x.warn)}</p>`).join('');
+  $('#vType').hidden=!o.type;const bs=o.btns||[];$('#vBtns').replaceChildren(...bs.map(([t,c,f])=>{const b=document.createElement('button');b.type='button';b.className='btn '+c;b.textContent=t;b.onclick=f;return b}));vp.scrollTop=0;
+  if(o.say!==undefined)speak(o.say)};
+ const close=()=>{hush();stopR();pend=todo=undo=null;vp.hidden=true;document.body.classList.remove('vopen')};
+ const CL=['閉じる','',close];
+ const doUndo=()=>{const u=undo;undo=null;todo=null;pend=null;if(u){u();show({title:'取り消しました',big:'元に戻しました',q:1,say:'取り消しました',btns:[CL]})}else close()};
+ const save=()=>{if(!todo){show({title:'記録',big:'記録するものがありません',q:1,say:'記録するものがありません',btns:[CL]});return}const r=todo;todo=null;const id=put(r);saved(r,id)};
+ const put=r=>{addRecord(r);return records[0].id};
+ const drop=id=>()=>{records=records.filter(r=>r.id!==id);LS.set('records',records);renderRecords()};
+ const saved=(r,id,heard)=>{undo=drop(id);buzz(40);show({heard,title:'記録しました',big:r.result||r.item||r.cat,q:!r.result,sub:[r.label,...Object.entries(r.f||{}).map(([k,v])=>k+'：'+v)],say:'記録しました。'+(r.result||r.item||''),btns:[['取り消す','stop',doUndo],CL]})};
+ /* 手で使う計算と同じ式を通す。声と手で答えが違わないように、欄に入れてから calc() を呼ぶ */
+ const fill=o=>{for(const k in o){kv[k]=o[k]==null?'':String(o[k]);const el=document.querySelector(`#v-calc [data-k="${k}"]`);if(el&&k!=='q_p')el.value=kv[k]}LS.set('calc',kv);calc()};
+ let left=[];const ans=(heard,title,key,big,sub,say)=>{if(left.length){sub=[{warn:'使っていない数字があります：'+left.join('、')+'。値が合っているか確かめてください'},...sub];say='使っていない数字があります。確かめてください。'+(say||title+'、'+big)}const o=OUT[key];todo=o?{kind:'calc',label:o.label||'',cat:o.cat||'醸造',note:o.note||'',result:o.result,...(o.item?{item:o.item}:{}),...(o.f?{f:o.f}:{})}:null;show({heard,title,big,sub,say:say||title+'、'+big,btns:[...(todo?[['記録する','pri',save]]:[]),CL]})};
+ const ASKS={x:'何倍にしますか',l:'全部で何リットルですか',per10a:'10アールあたり何リットルですか',target:'目標はいくつですか',current:'今のSO₂は何ppmですか',brix:'今の糖度（Brix）はいくつですか',atm:'何気圧にしますか',rs:'今の残糖は何グラムパーリットルですか',amount:'使用量はいくつですか',rows:'混ぜるワインの量と度数は',rowl:'残りのワインは何リットルですか',sec:'何分ですか',time:'何時ですか',name:'何を数えますか'};
+ const HINT={current:'分からなければ「ゼロ」。その場合は入れすぎに注意',rs:'分からないまま進めると、圧が上がりすぎることがあります。無ければ「ゼロ」',amount:'例：1ヘクトあたり25グラム',rows:'例：100リットル12パーセントと300リットル14パーセント'};
+ const NM={pest:'農薬の希釈',so2:'亜硫酸',sugar:'補糖',sparkling:'瓶内二次の補糖',dose:'添加量',blend:'ブレンド',timer:'タイマー',alarm:'アラーム',counter:'カウンター'};
+ const said=r=>[r.pest!=null&&PEST[r.pest][0],r.x!=null&&r.x+'倍',r.l!=null&&r.l+' L',r.a!=null&&r.a+' a',r.target!=null&&'目標 '+r.target,r.current!=null&&'今 '+r.current,r.brix!=null&&'Brix '+r.brix,r.atm!=null&&r.atm+'気圧',r.amount!=null&&r.name+' '+r.amount].filter(Boolean).join('・');
+ const rng=p=>p[2]===p[3]?nf(p[2],0)+'倍':nf(p[2],0)+'～'+nf(p[3],0)+'倍';
+ function ask(r,heard){pend=r;const k=r.need[0],h=k==='x'&&r.pest!=null?'一覧では '+rng(PEST[r.pest])+'。ラベルで確かめてください':HINT[k];
+  let q=ASKS[k];if(r.intent==='sugar'&&k==='target')q='アルコールを何％にしますか';if(r.intent==='so2'&&k==='target')q='目標は何ppmですか';
+  show({heard,title:NM[r.intent]+(said(r)?'　'+said(r):''),big:q,q:1,sub:[r.again&&{warn:'聞き取れませんでした。数字だけ、もう一度どうぞ'},h,'下の「話す」を押して答えてください'],say:q,btns:[['やめる','',close]]})}
+ const DO={
+  pest(r,h){if(r.pest==null&&r.choices&&r.choices.length){show({heard:h,title:'農薬の希釈',big:'どの薬ですか',q:1,say:'どの薬ですか',btns:[...r.choices.slice(0,4).map(i=>[PEST[i][0],'',()=>run({...r,pest:i,choices:[]},h)]),['やめる','',close]]});return}
+   if(r.need.length){ask(r,h);return}
+   fill({q_p:r.pest!=null?String(r.pest):'c',q_u:'auto',q_n:r.pest!=null?kv.q_n:''});$('#qSel').value=kv.q_p;$('[data-k="q_u"]').value='auto';
+   fill({q_x:r.x,q_m:r.l!=null?'vol':'area',q_l:r.l,q_a:r.a,q_r:r.per10a,q_t:r.tank});
+   const P=r.pest!=null?PEST[r.pest]:null,bad=P&&(r.x<P[2]||r.x>P[3]),big=P?$('#o-pest').textContent:$('#o-pest').textContent.replace(/ g$/,'')+' g（液なら mL）',lines=$('#o-pest2').innerHTML.split('<br>').map(x=>x.replace(/<[^>]+>/g,'')),w=bad?`${nf(r.x,0)}倍は一覧の範囲（${rng(P)}）の外です。ラベルを確かめてください`:'';
+   if(OUT.pest&&!P)OUT.pest.result=big;
+   ans(h,(P?P[0]:'薬の名前なし')+'　'+nf(r.x,0)+'倍','pest',big,[w&&{warn:w},...lines,P&&`使用時期：${P[4]}　回数：${P[5]}`,'必ずラベルを確かめてください'],(w?'注意。'+w+'。':'')+(P?P[0].replace(/（.*/,''):'')+' '+r.x+'倍、'+big.replace('mL','ミリリットル').replace(/ g/,'グラム')+(r.tank&&lines[1]?'。'+lines[1].replace(/mL/g,'ミリリットル').replace(/ g/g,'グラム').replace(/ L/g,'リットル'):''))},
+  so2(r,h){fill({s_l:r.l,s_t:r.target,s_c:r.add?0:r.current});const b=$('#o-so2').textContent;ans(h,'メタ重亜硫酸カリウム','so2',b,[`${nf(r.l,1)} L に、`+(r.add?`${nf(r.target,1)} ppm 分を足す`:`今 ${nf(r.current,1)} → 目標 ${nf(r.target,1)} ppm`),'入れたあとに分析で確かめてください'],'メタ重亜硫酸カリウム、'+b.replace(' g','グラム'))},
+  sugar(r,h){fill({g_l:r.l,g_b:r.brix,g_t:r.target});const b=$('#o-sug').textContent;ans(h,'補糖する砂糖','sug',b,[`${nf(r.l,1)} L・Brix ${nf(r.brix,1)} → アルコール ${nf(r.target,1)}%`,$('#o-sug1').textContent,`係数 ${g('g_f')||.57}、1%上げるのに ${g('g_s')||17} g/L で計算`,'酒税法の決まりの範囲か確かめてください'],'砂糖、'+b.replace(' kg','キロ'))},
+  sparkling(r,h){fill({p_l:r.l,p_p:r.atm,p_r:r.rs});const b=$('#o-sp').textContent;ans(h,'瓶内二次の砂糖','sp',b,[`${nf(r.l,1)} L・${nf(r.atm,1)}気圧・残糖 ${nf(r.rs,1)} g/L`,$('#o-sp2').textContent,'瓶と王冠が耐えられる圧か確かめてください'],'砂糖、'+b.replace(' kg','キロ').replace(' g','グラム'))},
+  dose(r,h){fill({d_l:r.l,d_v:r.amount,d_u:r.unit,d_n:r.name||''});const b=$('#o-dose').textContent;ans(h,r.name||'資材','dose',b,[`${nf(r.l,1)} L に ${nf(r.amount,2)} ${{ghl:'g/hL',mgl:'mg/L',gl:'g/L',mlhl:'mL/hL'}[r.unit]}`],(r.name||'資材')+'、'+b.replace(' mL','ミリリットル').replace(' g','グラム'))},
+  blend(r,h){blend=r.rows.map(o=>({n:'',l:o.l??'',a:o.a??'',t:o.t??''}));LS.set('blend',blend);renderBlend();calc();const tot=r.rows.reduce((s,o)=>s+o.l,0),av=k=>r.rows.every(o=>o[k]!=null)?r.rows.reduce((s,o)=>s+o[k]*o.l,0)/tot:null,A=av('a'),T=av('t'),b=A!=null?nf(A,2)+'%':T!=null?'酸 '+nf(T,2):nf(tot,1)+' L';
+   ans(h,'混ぜたとき','blend',b,[`合計 ${nf(tot,1)} L`,A!=null&&T!=null&&`酸 ${nf(T,2)} g/L`,...r.rows.map(o=>nf(o.l,1)+' L'+(o.a!=null?'・'+o.a+'%':'')+(o.t!=null?'・酸'+o.t:''))],'合計'+tot+'リットル、'+b.replace('%','パーセント'))},
+  calc(r,h){let v;try{v=+ev(r.expr).toFixed(10)}catch(e){return DO.unknown(r,h)}dx=String(v);dRender();const x=r.expr.replace(/\*/g,'×').replace(/\//g,'÷');todo={kind:'calc',label:x,cat,note:'',result:String(v)};show({heard:h,title:x,big:nf(v,6),say:'答えは '+v,btns:[['記録する','pri',save],CL]})},
+  timer(r,h){if(r.op==='stop'){const on=timers.filter(t=>t.endAt);if(!on.length){show({heard:h,title:'タイマー',big:'動いているタイマーはありません',q:1,say:'動いているタイマーはありません',btns:[CL]});return}
+    const old=on.map(t=>[t,t.endAt]);on.forEach(t=>{t.remain=tRemain(t);t.endAt=0});saveT();renderTimers();undo=()=>{old.forEach(([t,e])=>{t.endAt=e});saveT();renderTimers()};show({heard:h,title:'タイマー',big:on.length+'個を止めました',q:1,say:'タイマーを止めました',btns:[['取り消す','stop',doUndo],CL]});return}
+   const ms=Math.round(r.sec*1000),id=rid();timers.unshift({id,label:(r.label||'').slice(0,40),total:ms,remain:ms,endAt:Date.now()+ms,done:false});saveT();renderTimers();undo=()=>{timers=timers.filter(t=>t.id!==id);saveT();renderTimers()};const e=new Date(Date.now()+ms);buzz(40);
+   const w=[r.sec>=3600&&Math.floor(r.sec/3600)+'時間',Math.floor(r.sec/60)%60&&Math.floor(r.sec/60)%60+'分',Math.round(r.sec%60)&&Math.round(r.sec%60)+'秒'].filter(Boolean).join('');
+   show({heard:h,title:(r.label||'タイマー')+'　スタート',big:w,sub:[`${hm(e)} に鳴ります`,'画面を閉じると鳴らないことがあります'],say:(r.label||'')+' '+w+'、スタートしました',btns:[['取り消す','stop',doUndo],CL]})},
+  alarm(r,h){const id=rid();alarms.push({id,time:r.time,label:(r.label||'').slice(0,40),on:true});saveAlarms();undo=()=>{alarms=alarms.filter(a=>a.id!==id);saveAlarms()};buzz(40);show({heard:h,title:(r.label||'アラーム')+'　セットしました',big:r.time,sub:['オフにするまで毎日鳴ります','画面を閉じると鳴らないことがあります'],say:r.time.replace(':','時')+'分に、アラームをセットしました',btns:[['取り消す','stop',doUndo],CL]})},
+  stopwatch(r,h){const old=JSON.parse(JSON.stringify(sw)),run=!!sw.start;let m='';
+   if(r.op==='start'){if(run)m='もう動いています';else{sw.start=Date.now();m=sw.acc?'再開しました':'スタート'}}
+   else if(!run&&r.op!=='reset')m='動いていません';
+   else if(r.op==='lap'){$('#swLap').onclick();m='ラップ '+sw.laps.length}
+   else if(r.op==='stop'){sw.acc+=Date.now()-sw.start;sw.start=0;m='止めました'}
+   else{sw={acc:0,start:0,laps:[]};m='0に戻しました'}
+   LS.set('sw',sw);swRender();undo=()=>{sw=old;LS.set('sw',sw);swRender()};const t=fmt(swNow(),true),stopped=r.op==='stop'&&run;if(stopped)todo={kind:'sw',ms:Math.round(swNow()),label:'',cat,note:''};
+   show({heard:h,title:'ストップウォッチ　'+m,big:r.op==='lap'&&run?fmt(sw.laps[0].split,true):t,say:m,btns:[...(stopped?[['記録する','pri',save]]:[]),['取り消す','stop',doUndo],CL]})},
+  counter(r,h){const nm=r.name.slice(0,30);let c=counters.find(x=>x.name===nm),made=!c;if(made){c={id:rid(),name:nm,step:1,value:0,order:Date.now()};counters.push(c)}const old=+c.value||0;setCount(c,old+r.delta);undo=()=>{if(made){counters=counters.filter(x=>x!==c);LS.set('counters',counters);renderCounters()}else setCount(c,old)};buzz(40);
+   show({heard:h,title:c.name,big:String(c.value),sub:[`${old} → ${c.value}`],say:c.name+'、'+c.value,btns:[['取り消す','stop',doUndo],CL]})},
+  memo(r,h){const t=r.text||h,f={};for(const k in r.f)f[k]=String(r.f[k]);const o={kind:'memo',label:t.slice(0,60),cat:r.cat||'その他',note:t.length>60?t.slice(0,500):''};if(r.item)o.item=r.item;if(Object.keys(f).length)o.f=f;saved(o,put(o),h)},
+  help(r,h){show({heard:h,title:'こう話してください',big:'',sub:['「ジマンダイセン1000倍で300リットル」','「亜硫酸500リットル、今10を40ppmに」','「200リットル、糖度20、アルコール12.5%にしたい」','「酵母、1ヘクトあたり25グラム、300リットル」','「ピジャージュ20分タイマー」「収穫コンテナ3つ追加」','「A列の除葉が終わった」「タンク2の比重1.045」'],say:'計算、タイマー、数える、記録ができます',btns:[CL]})},
+  unknown(r,h){todo=h?{kind:'memo',label:h.slice(0,60),cat,note:h.length>60?h.slice(0,500):''}:null;show({heard:h,title:'どの道具か分かりませんでした',big:'もう一度どうぞ',q:1,sub:['何もしていません。「話す」を押して言い直してください'],say:'分かりませんでした。もう一度どうぞ',btns:[...(h?[['このまま記録する','pri',save]]:[]),['話し方の例','',()=>DO.help({},'')],CL]})}
+ };
+ function run(r,h){pend=null;left=r.unused||[];if(r.intent!=='pest'&&r.need&&r.need.length||r.again){ask(r,h);return}(DO[r.intent]||DO.unknown)(r,h)}
+ function take(t){t=String(t||'').trim();if(!t)return;const r=HKVoice.parse(t,{pests:PEST.map(p=>p[0]),counters:counters.map(c=>c.name),pending:pend,now:new Date()});
+  if(r.intent==='command'){if(r.op==='save')save();else if(r.op==='undo')doUndo();else close();return}
+  todo=undo=null;run(r,t)}
+ /* 聞く */
+ const face=on=>{tk.classList.toggle('on',on);$('#tkT').textContent=on?'聞いています':'話す';tk.setAttribute('aria-pressed',on)};
+ function stopR(){if(!R)return;const r=R;R=null;clearTimeout(r.tm);try{r.sr.onresult=r.sr.onerror=r.sr.onend=null;r.sr.abort()}catch(e){}face(false)}
+ function end(r){if(R!==r)return;const t=r.txt;stopR();if(t)take(t);else if(r.err)byKey(r.err);else show({title:'聞き取れませんでした',big:'もう一度どうぞ',q:1,sub:['「話す」を押して、スマホに近づいて話してください'],say:'聞き取れませんでした',btns:[['文字で入れる','',()=>byKey('')],CL]})}
+ /* 音声認識が使えないとき（iPhoneのホーム画面から開いたときなど）は、キーボードのマイクで同じことをする */
+ function byKey(why){typed=true;show({title:why||'文字で入れる',big:'',sub:['下の枠を押し、キーボードのマイクで話して「決める」を押してください'],type:1,btns:[['決める','pri',()=>{const t=$('#vType').value;$('#vType').value='';take(t)}],['音声に戻す','',()=>{typed=false;close()}],CL]});$('#vType').value='';try{$('#vType').focus()}catch(e){}}
+ const ERR={'not-allowed':'マイクが許可されていません','service-not-allowed':'この開き方では音声認識が使えません','language-not-supported':'このブラウザでは日本語の音声認識が使えません','audio-capture':'マイクが見つかりません','network':'電波が弱く、音声認識が使えません'};
+ tk.onclick=()=>{hush();$('#sheet').hidden=true;
+  if(R){try{R.sr.stop()}catch(e){}const r=R;setTimeout(()=>end(r),1200);return}
+  if(!SR||typed){byKey(SR?'':'このブラウザでは音声認識が使えません');return}
+  if(!navigator.onLine){byKey('電波がないので音声認識が使えません');return}
+  const sr=new SR(),r={sr,txt:'',err:''};R=r;sr.lang='ja-JP';sr.continuous=false;sr.interimResults=true;sr.maxAlternatives=1;
+  /* 途中の言葉で動かないよう、聞き終わってから1回だけ処理する */
+  sr.onresult=e=>{r.txt=[...e.results].map(x=>x[0].transcript).join('');if(R===r)$('#vBig').textContent=r.txt};
+  sr.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted'){r.err=ERR[e.error]||'音声認識が使えません';r.txt=''}};
+  sr.onend=()=>end(r);r.tm=setTimeout(()=>{try{sr.stop()}catch(e){}setTimeout(()=>end(r),1200)},20000);
+  if(pend){$('#vHeard').textContent='';$('#vSub').innerHTML='';$('#vTitle').textContent=$('#vBig').textContent;$('#vBig').textContent='…'}else show({title:'話してください',big:'…',q:1,btns:[['やめる','',close]]});
+  face(true);buzz(20);try{sr.start()}catch(e){stopR();byKey('音声認識を始められませんでした')}};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&R){stopR();if(!vp.hidden&&!pend)close()}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!vp.hidden)close()});
+}
 }
 </script>
 </body></html>
