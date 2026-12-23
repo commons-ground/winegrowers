@@ -80,10 +80,6 @@ input,textarea{font:inherit;font-size:16px;width:100%;margin-top:4px;padding:11p
 select{font:inherit;font-size:16px;width:100%;margin-top:4px;padding:11px 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 .g2{align-items:end}.tcard .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.al{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px}.al .t{font-size:34px}.al .lb{overflow-wrap:anywhere}
 .brow{grid-template-columns:repeat(3,minmax(0,1fr)) 44px}.brow [data-f="n"]{grid-column:1/-1}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;font-size:11.5px;white-space:nowrap;font-weight:700;color:var(--mute);text-decoration:none}
-nav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav a.on{color:var(--grape)}
 .sheet{position:fixed;inset:0;background:rgba(20,10,15,.55);display:flex;align-items:flex-end;justify-content:center;z-index:10;padding:12px}
 .sheet[hidden],.ring[hidden]{display:none}
 .sheet .card{width:100%;max-width:520px;max-height:90vh;overflow:auto}
@@ -102,62 +98,93 @@ nav a.on{color:var(--grape)}
 @keyframes mic{to{opacity:.6}}
 .g2 .wide{grid-column:1/-1}.brow .vw{grid-column:1/-1;margin-top:0}
 @media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
-/* 話すボタン：手袋のままで押せる大きさ。どのタブでも同じ場所に置く */
-body{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
-#talk{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:5;padding:8px 12px;background:var(--bg);border-top:1px solid var(--line)}
-#tk{width:100%;height:104px;border:0;border-radius:24px;background:var(--grape);color:light-dark(#fff,#1b0f15);font:inherit;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:16px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-#tk svg{width:46px;height:46px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#tk.on{background:var(--red);color:var(--redInk);animation:mic 1.1s ease-in-out infinite alternate}
-@media(prefers-reduced-motion:reduce){#tk.on{animation:none}}
-body.vopen{overflow:hidden}body.vopen #talk{z-index:13;bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
-#vp{position:fixed;inset:0;z-index:12;background:var(--bg);overflow:auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(150px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
-#vHeard{margin:0;font-size:20px;color:var(--mute);overflow-wrap:anywhere}
+/* 初めての人でも迷わない：1画面で聞くことは1つ。押す物は大きく。下のタブは置かない */
+body{padding-bottom:calc(28px + env(safe-area-inset-bottom))}body.talk{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+header{min-height:64px;padding-block:8px;justify-content:flex-start;gap:14px;flex-wrap:nowrap}header h1{font-size:21px}
+#back{font:inherit;font-weight:700;font-size:18px;min-height:52px;padding:6px 18px;border-radius:14px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;cursor:pointer;white-space:nowrap}
+.ask{font-size:26px;font-weight:900;margin:4px 0 14px;line-height:1.3}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{font:inherit;font-weight:700;font-size:22px;line-height:1.25;min-height:84px;padding:10px;border-radius:20px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
+.tile small{display:block;font-size:14px;font-weight:400;color:var(--mute);margin-top:2px}
+#hTiles .tile{min-height:128px;background:var(--grape);border-color:var(--grape);color:light-dark(#fff,#1b0f15);font-size:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.tile svg,#tk svg{width:40px;height:40px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.wide1{width:100%;min-height:64px;margin-top:12px;font-size:19px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.seg .btn{min-height:60px;font-size:20px}.seg .on{background:var(--grape);border-color:var(--grape);color:light-dark(#fff,#1b0f15)}
+.rows{display:grid;gap:10px;margin-bottom:20px}.rows .tile{min-height:68px;text-align:left;padding:10px 18px;font-size:20px}
+h3{font-size:17px;margin:0 0 8px;color:var(--mute)}
+details{margin-top:16px}summary{cursor:pointer;font-weight:700;font-size:18px;min-height:56px;display:flex;align-items:center;padding:0 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel)}details[open] summary{margin-bottom:12px}
+.hrec{display:flex;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:18px}.hrec span{color:var(--mute);font-variant-numeric:tabular-nums}.hrec b{overflow-wrap:anywhere}
+#hRun .tile{width:100%;margin-bottom:12px;border-color:var(--leaf);color:var(--leaf);min-height:68px;font-variant-numeric:tabular-nums}
+#talk{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);display:none}body.talk #talk{display:block}body.vopen #talk{display:none}
+#tk{width:100%;height:88px;border:2px solid var(--grape);border-radius:22px;background:var(--panel);color:var(--grape);font:inherit;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;touch-action:manipulation}
+body.vopen{overflow:hidden}
+#vp{position:fixed;inset:0;z-index:12;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+#vp>*{flex-shrink:0}#vHeard{margin:0;font-size:18px;color:var(--mute);overflow-wrap:anywhere}#vHeard:empty,#vSub:empty,#vBig:empty{display:none}
 #vTitle{margin:0;font-size:24px;font-weight:900;color:var(--grape);line-height:1.3}
-#vBig{margin:0;font-size:clamp(44px,15vw,84px);font-weight:900;line-height:1.12;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#vBig.q{font-size:clamp(30px,9vw,48px)}
-#vSub{display:grid;gap:4px;font-size:20px;line-height:1.45}#vSub p{margin:0;overflow-wrap:anywhere}#vSub .warn{color:var(--red);font-weight:700}
-#vBtns{display:grid;gap:12px;margin-top:auto}#vBtns .btn{min-height:76px;font-size:23px;border-radius:18px}
+#vBig{margin:0;font-size:clamp(44px,15vw,84px);font-weight:900;line-height:1.12;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#vBig.q{font-size:clamp(28px,8vw,44px)}
+#vSub{display:grid;gap:4px;font-size:19px;line-height:1.45}#vSub p{margin:0;overflow-wrap:anywhere}#vSub .warn{color:var(--red);font-weight:700}
+#vBtns{display:grid;gap:10px;margin-top:auto}#vBtns .btn{min-height:72px;font-size:22px;border-radius:18px}
 #vType{font-size:20px;min-height:76px}
-#vTop{display:flex;justify-content:flex-end}#vMute{min-height:48px;font-size:16px}
-#toast{bottom:calc(196px + env(safe-area-inset-bottom))}
+#vPad .num{font-size:52px;font-weight:900;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums;border-bottom:3px solid var(--grape);margin:0 0 10px;min-height:60px}#vPad .num small{font-size:22px;color:var(--mute);margin-left:6px}
+#vPad .pre{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:8px}#vPad .pre .btn{padding:4px;min-height:60px;font-size:20px;border-color:var(--grape);color:var(--grape)}
+#vPad .k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#vPad .k .btn{min-height:62px;font-size:28px;padding:0}
+#toast{bottom:auto;top:calc(76px + env(safe-area-inset-top));pointer-events:none}body.vopen #toast{display:none}
+.tcard .btn.sm,.cgrid .btn.sm{min-height:58px;font-size:17px}
+#sheet.edit #shC,#sheet.edit #shI{display:none}
 </style></head><body>
-<header><h1>畑と蔵のタイマー</h1><div class="hd"><span class="pill" id="mode">このスマホに保存</span><button class="wake" id="wake" type="button">画面を消さない</button></div></header>
+<header><button id="back" type="button" hidden>もどる</button><h1 id="hT">畑と蔵のタイマー</h1></header>
 <main>
-<section class="view" id="v-records" hidden><h2>記録</h2>
-<p class="note" id="tkNote" style="margin:0 0 14px">下の大きな「話す」を押して、そのまま言ってください。<br>「ジマンダイセン1000倍で300リットル」「ピジャージュ20分タイマー」「A列の除葉が終わった」</p>
-<div class="chips" id="rFil"></div>
-<div class="chips" id="rItem" hidden></div>
-<div class="row"><button class="btn pri" id="rMemo" type="button">記録を追加</button><button class="btn" id="rCsv" type="button">CSVをコピー</button></div>
-<div class="row" style="margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);white-space:nowrap"><button class="btn sm" id="rCsvDl" type="button">CSV保存</button><button class="btn sm" id="rBak" type="button">バックアップ</button><button class="btn sm" id="rRes" type="button">戻す</button></div>
-<input type="file" id="rFile" accept="application/json,.json" hidden>
-<p class="note">記録はこのスマホの中だけに保存されます。機種変更やブラウザのデータ削除の前に「バックアップ」でファイルを保存してください。「戻す」でそのファイルから元に戻せます。</p>
-<p class="note" id="vNote" hidden>「話す」や、入力欄の横のマイクを押すと、声で入れられます。話した声は、文字にするためにブラウザの会社（Google、Appleなど）のサーバーへ送られることがあります。人の名前や取引の話は手で入れると安心です。</p>
-<div id="rList"></div></section>
+<section class="view" id="v-home" hidden><p class="ask">何をしますか</p>
+<div class="tiles" id="hTiles">
+<button class="tile" type="button" data-go="log"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>作業を記録</button>
+<button class="tile" type="button" data-go="pest"><svg viewBox="0 0 24 24"><path d="M12 3s7 7 7 12a7 7 0 0 1-14 0c0-5 7-12 7-12z"/></svg>薬をうすめる</button>
+<button class="tile" type="button" data-go="timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg>タイマー</button>
+<button class="tile" type="button" data-go="counter"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>数える</button></div>
+<button class="btn wide1" type="button" data-go="more">そのほか（酒の計算・アラームなど）</button>
+<div id="hRun" style="margin-top:14px"></div><div id="hRec" style="margin-top:14px"></div></section>
 
-<section class="view" id="v-stopwatch" hidden><h2>ストップウォッチ</h2>
+<section class="view" id="v-log" hidden><p class="ask">どの作業ですか</p><div class="seg" id="lSeg"></div><div class="tiles" id="lTiles"></div></section>
+
+<section class="view" id="v-pest" hidden><p class="ask">どの薬ですか</p><div class="seg" id="pSeg"></div><div class="rows" id="pRows"></div></section>
+
+<section class="view" id="v-more" hidden>
+<h3>酒の計算</h3><div class="rows"><button class="tile" type="button" data-calc="so2">亜硫酸を足す量</button><button class="tile" type="button" data-calc="sugar">補糖の量</button><button class="tile" type="button" data-calc="sparkling">泡（瓶内二次）の糖の量</button><button class="tile" type="button" data-calc="dose">資材の添加量</button><button class="tile" type="button" data-k2="blend">ブレンド</button><button class="tile" type="button" data-k2="den">電卓</button></div>
+<h3>時間</h3><div class="rows"><button class="tile" type="button" data-go="alarm">アラーム</button><button class="tile" type="button" data-go="stopwatch">ストップウォッチ</button></div>
+<h3>記録</h3><div class="rows"><button class="tile" type="button" data-go="records">記録を見る・バックアップ</button></div>
+<h3>設定</h3><div class="rows"><button class="tile" id="wake" type="button">画面を消さない：オフ</button><button class="tile" id="vMute" type="button"></button></div></section>
+
+<section class="view" id="v-records" hidden>
+<div class="chips" id="rFil"></div><div class="chips" id="rItem" hidden></div>
+<div id="rList"></div>
+<p class="note">記録はこのスマホの中だけにあります。スマホを変える前や、ときどき「バックアップ」を押してください。</p>
+<button class="btn pri wide1" id="rBak" type="button">バックアップを保存</button>
+<details><summary>ほかの操作</summary><div class="rows"><button class="btn" id="rMemo" type="button">くわしい記録を書く</button><button class="btn" id="rRes" type="button">バックアップから戻す</button><button class="btn" id="rCsvDl" type="button">表（CSV）で保存</button><button class="btn" id="rCsv" type="button">表（CSV）をコピー</button></div></details>
+<input type="file" id="rFile" accept="application/json,.json" hidden>
+</section>
+
+<section class="view" id="v-stopwatch" hidden>
 <div class="big" id="swT">00:00.0</div>
 <div class="row"><button class="btn go" id="swGo" type="button">スタート</button><button class="btn" id="swLap" type="button">ラップ</button></div>
 <div class="row" style="margin-top:10px"><button class="btn" id="swReset" type="button">リセット</button><button class="btn pri" id="swSave" type="button">記録する</button></div>
 <ul class="laps" id="swLaps" style="margin-top:16px"></ul></section>
 
-<section class="view" id="v-timer" hidden><h2>タイマー</h2>
-<div class="card"><label>名前<input id="tLabel" maxlength="40" placeholder="例：ピジャージュ、殺菌、休憩"></label>
+<section class="view" id="v-timer" hidden><ul class="list" id="tList" style="margin:0 0 16px"></ul><p class="ask">何分はかりますか</p>
+<div class="tiles" id="tPre"></div>
+<details><summary>ほかの時間・名前をつける</summary><div class="card"><label>名前<input id="tLabel" maxlength="40" placeholder="例：ピジャージュ、殺菌、休憩"></label>
 <div class="hms"><label>時間<input id="tH" type="number" inputmode="numeric" min="0" max="23" value="0"></label><label>分<input id="tM" type="number" inputmode="numeric" min="0" max="59" value="3"></label><label>秒<input id="tS" type="number" inputmode="numeric" min="0" max="59" value="0"></label></div>
-<div class="chips" id="tPre"></div>
-<button class="btn go" id="tAdd" type="button" style="width:100%">追加してスタート</button></div>
-<ul class="list" id="tList"></ul></section>
+<button class="btn go" id="tAdd" type="button" style="width:100%">スタート</button></div></details></section>
 
-<section class="view" id="v-alarm" hidden><h2>アラーム</h2>
+<section class="view" id="v-alarm" hidden>
 <div class="card"><div class="hms" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)"><label>時刻<input id="aTime" type="time" value="06:00"></label><label>名前<input id="aLabel" maxlength="40" placeholder="例：見回り、補糖"></label></div>
 <button class="btn go" id="aAdd" type="button" style="width:100%">アラームを追加</button></div>
-<p class="note">アラームとタイマーは、このページを開いている間だけ鳴ります。スマホの画面が消えると止まるので、上の「画面を消さない」を押しておくと安心です。</p>
+<p class="note">アラームとタイマーは、このページを開いている間だけ鳴ります。スマホの画面が消えると止まるので、「そのほか」の「画面を消さない」をオンにすると安心です。</p>
 <ul class="list" id="aList"></ul></section>
 
-<section class="view" id="v-counter" hidden><h2>カウンター</h2>
-<div class="card"><div class="hms" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><label>数えるもの<input id="cName" maxlength="30" placeholder="例：収穫コンテナ、詰口本数"></label><label>1回で<input id="cStep" type="number" inputmode="numeric" min="1" value="1"></label></div>
-<button class="btn go" id="cAdd" type="button" style="width:100%">カウンターを追加</button></div>
-<div class="cgrid" id="cList"></div></section>
+<section class="view" id="v-counter" hidden><div class="cgrid" id="cList" style="margin:0 0 16px"></div><p class="ask">何を数えますか</p><div class="tiles" id="cPre"></div>
+<details><summary>ほかのものを数える</summary><div class="card"><div class="hms" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><label>数えるもの<input id="cName" maxlength="30" placeholder="例：収穫コンテナ、詰口本数"></label><label>1回で<input id="cStep" type="number" inputmode="numeric" min="1" value="1"></label></div>
+<button class="btn go" id="cAdd" type="button" style="width:100%">数えはじめる</button></div></details></section>
 
-<section class="view" id="v-calc" hidden><h2>計算</h2>
+<section class="view" id="v-calc" hidden>
 <div class="chips" id="kTabs"></div>
 <div class="kp" id="k-den"><div class="card"><div class="cexp" id="dExp"></div><div class="cres" id="dRes">0</div><div class="keys" id="dKeys"></div></div></div>
 
@@ -213,17 +240,9 @@ body.vopen{overflow:hidden}body.vopen #talk{z-index:13;bottom:0;padding-bottom:c
 
 </main>
 
-<div id="talk"><button id="tk" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg><span id="tkT">話す</span></button></div>
-<div id="vp" role="dialog" aria-label="話した結果" hidden><div id="vTop"><button class="btn sm" id="vMute" type="button"></button></div><p id="vHeard"></p><p id="vTitle"></p><p id="vBig" aria-live="polite"></p><div id="vSub"></div><textarea id="vType" rows="2" maxlength="200" aria-label="話す言葉" placeholder="ここを押して、キーボードのマイクで話す" hidden></textarea><div id="vBtns"></div></div>
+<div id="talk"><button id="tk" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg><span>声でたのむ</span></button></div>
+<div id="vp" role="dialog" aria-label="結果" hidden><p id="vHeard"></p><p id="vTitle"></p><p id="vBig" aria-live="polite"></p><div id="vSub"></div><textarea id="vType" rows="2" maxlength="200" aria-label="話す言葉" placeholder="ここを押して、キーボードのマイクで話す" hidden></textarea><div id="vPad" hidden></div><div id="vBtns"></div></div>
 
-<nav>
-<a href="#records"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>記録</a>
-<a href="#stopwatch"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4M12 2v3"/></svg>計測</a>
-<a href="#timer"><svg viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10"/></svg>タイマー</a>
-<a href="#alarm"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 21h4"/></svg>アラーム</a>
-<a href="#counter"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 12h4M10 10v4M15 12h2"/></svg>カウンター</a>
-<a href="#calc"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h1M12 11h0M15.5 11h.5M8 15h1M12 15h0M15.5 15h.5M8 18.5h1M12 18.5h0M15.5 18.5h.5"/></svg>計算</a>
-</nav>
 
 <div class="sheet" id="sheet" hidden><form class="card" id="sf">
 <h2 id="shT">記録する</h2><p class="val" id="shV"></p>
@@ -241,6 +260,7 @@ body.vopen{overflow:hidden}body.vopen #talk{z-index:13;bottom:0;padding-bottom:c
 <div id="toast" role="status"></div>
 
 <script src="voice.js"></script>
+<script src="yomi.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -261,8 +281,12 @@ function enqueue(k,fn){chains[k]=(chains[k]||Promise.resolve()).then(fn).catch(e
 function armed(btn,fn){if(btn.dataset.armed){delete btn.dataset.armed;fn();return}const old=btn.textContent;btn.dataset.armed='1';btn.textContent='もう一度押す';setTimeout(()=>{if(btn.isConnected&&btn.dataset.armed){delete btn.dataset.armed;btn.textContent=old}},3000)}
 
 /* ---------- 画面切り替え ---------- */
-const VIEWS=['records','stopwatch','timer','alarm','counter','calc'];
-function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'records';document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
+const VIEWS={home:'畑と蔵のタイマー',log:'作業を記録',pest:'薬をうすめる',timer:'タイマー',counter:'数える',more:'そのほか',records:'記録',stopwatch:'ストップウォッチ',alarm:'アラーム',calc:'計算'};
+let afterRoute=()=>{};
+function route(){const h=location.hash.slice(1),v=h in VIEWS?h:'home';document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);$('#hT').textContent=VIEWS[v];$('#back').hidden=v==='home';document.body.classList.toggle('talk',v==='home'||v==='log');scrollTo(0,0);$('#toast').classList.remove('show');afterRoute(v)}
+const go=v=>{if(location.hash.slice(1)===v)route();else location.hash=v};
+$('#back').onclick=()=>go(['records','stopwatch','alarm','calc'].includes(location.hash.slice(1))?'more':'home');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 addEventListener('hashchange',route);
 
 /* ---------- 音 ---------- */
@@ -275,7 +299,9 @@ $('#rgS').onclick=()=>{clearInterval(ringIv);ringIv=null;$('#ring').hidden=true;
 
 /* ---------- 画面を消さない ---------- */
 let wl=null;
-$('#wake').onclick=async()=>{try{if(wl){await wl.release();wl=null}else{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;$('#wake').classList.remove('on')})}}catch(e){note('このスマホでは画面の常時点灯が使えません。設定で自動ロックを長めにしてください')}$('#wake').classList.toggle('on',!!wl)};
+const wakeT=()=>{$('#wake').textContent='画面を消さない：'+(wl?'オン':'オフ')};
+async function wakeOn(quiet){try{if(!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;wakeT()})}}catch(e){if(!quiet)note('このスマホでは使えません。設定で自動ロックを長めにしてください')}wakeT()}
+$('#wake').onclick=async()=>{if(wl){try{await wl.release()}catch(e){}wl=null;wakeT()}else wakeOn()};
 
 /* ---------- ストップウォッチ ---------- */
 const swNow=()=>sw.acc+(sw.start?Date.now()-sw.start:0);
@@ -286,14 +312,15 @@ $('#swReset').onclick=e=>armed(e.currentTarget,()=>{sw={acc:0,start:0,laps:[]};L
 $('#swSave').onclick=()=>{const ms=swNow();if(!ms){note('まだ計測していません');return}openSheet({kind:'sw',ms,title:'計測を記録',valText:fmt(ms,true),note:sw.laps.length?'ラップ：'+sw.laps.slice().reverse().map(l=>fmt(l.split,true)).join(' / '):''})};
 
 /* ---------- タイマー ---------- */
-const PRE=[['1分',60],['3分',180],['5分',300],['10分',600],['15分',900],['30分',1800],['1時間',3600]];
-$('#tPre').innerHTML=PRE.map(([l,s])=>`<button class="chip" type="button" data-s="${s}">${l}</button>`).join('');
-$('#tPre').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=+b.dataset.s;$('#tH').value=Math.floor(s/3600);$('#tM').value=Math.floor(s/60)%60;$('#tS').value=s%60};
+const PRE=[['3分',180],['5分',300],['10分',600],['15分',900],['20分',1200],['30分',1800],['45分',2700],['1時間',3600]];
+$('#tPre').innerHTML=PRE.map(([l,s])=>`<button class="tile" type="button" data-s="${s}">${l}</button>`).join('');
+function startT(sec,label){timers.unshift({id:rid(),label:label||'',total:sec*1000,remain:sec*1000,endAt:Date.now()+sec*1000,done:false});saveT();renderTimers();wakeOn(true)}
+$('#tPre').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;startT(+b.dataset.s);scrollTo(0,0);note(b.textContent+'、スタートしました')};
 const tRemain=t=>t.endAt?Math.max(0,t.endAt-Date.now()):t.remain;
 const saveT=()=>LS.set('timers',timers);
 function tCard(t){const r=tRemain(t),pct=t.total?100*(1-r/t.total):0;return `<li class="card tcard ${t.done?'done':''} ${t.endAt?'run':''}" data-id="${esc(t.id)}"><div class="tl"><b>${esc(t.label||'タイマー')}</b><span class="mute">${fmt(t.total)}</span></div><div class="tv" data-tv>${t.done?'終了':fmt(Math.ceil(r/1000)*1000)}</div><div class="bar"><i data-bar style="width:${pct.toFixed(1)}%"></i></div><div class="row"><button class="btn sm ${t.endAt?'stop':'go'}" data-a="tog">${t.done?'もう一度':t.endAt?'一時停止':'再開'}</button><button class="btn sm" data-a="reset">リセット</button><button class="btn sm" data-a="save">記録</button><button class="btn sm" data-a="del">削除</button></div></li>`}
-function renderTimers(){$('#tList').innerHTML=timers.length?timers.map(tCard).join(''):'<li class="empty">タイマーはまだありません。いくつでも同時に動かせます。</li>'}
-$('#tAdd').onclick=()=>{const tot=((+$('#tH').value||0)*3600+(+$('#tM').value||0)*60+(+$('#tS').value||0))*1000;if(tot<=0){note('時間を入れてください');return}timers.unshift({id:rid(),label:$('#tLabel').value.trim(),total:tot,remain:tot,endAt:Date.now()+tot,done:false});$('#tLabel').value='';saveT();renderTimers()};
+function renderTimers(){$('#tList').innerHTML=timers.length?timers.map(tCard).join(''):''}
+$('#tAdd').onclick=()=>{const tot=((+$('#tH').value||0)*3600+(+$('#tM').value||0)*60+(+$('#tS').value||0))*1000;if(tot<=0){note('時間を入れてください');return}timers.unshift({id:rid(),label:$('#tLabel').value.trim(),total:tot,remain:tot,endAt:Date.now()+tot,done:false});$('#tLabel').value='';saveT();renderTimers();wakeOn(true);scrollTo(0,0)};
 $('#tList').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-id]').dataset.id,t=timers.find(x=>x.id===id);if(!t)return;const a=b.dataset.a,now=Date.now();
  if(a==='tog'){if(t.endAt){t.remain=t.endAt-now;t.endAt=0}else if(t.done){t.done=false;t.remain=t.total;t.endAt=now+t.total}else t.endAt=now+t.remain}
  else if(a==='reset'){t.endAt=0;t.remain=t.total;t.done=false}
@@ -308,7 +335,7 @@ $('#aAdd').onclick=()=>{const t=$('#aTime').value;if(!/^\d\d:\d\d$/.test(t)){not
 $('#aList').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-id]').dataset.id,a=alarms.find(x=>x.id===id);if(!a)return;if(b.dataset.a==='tog'){a.on=!a.on;saveAlarms()}else armed(b,()=>{alarms=alarms.filter(x=>x!==a);saveAlarms()})};
 
 /* ---------- カウンター ---------- */
-function renderCounters(){$('#cList').innerHTML=counters.length?counters.map(c=>`<div class="card" data-id="${esc(c.id)}"><div class="tl"><b>${esc(c.name)}</b><span class="mute">${(+c.step||1)>1?'1回 +'+esc(c.step):''}</span></div><div class="cv">${esc(c.value??0)}</div><button class="btn go plus" data-a="inc">+${esc(c.step||1)}</button><div class="row"><button class="btn sm" data-a="dec">−</button><button class="btn sm" data-a="save">記録</button></div><div class="row" style="margin-top:8px"><button class="btn sm" data-a="reset">0に戻す</button><button class="btn sm" data-a="del">削除</button></div></div>`).join(''):'<p class="empty" style="grid-column:1/-1">カウンターはまだありません。数えたいものをいくつでも追加できます。</p>'}
+function renderCounters(){$('#cList').innerHTML=counters.length?counters.map(c=>`<div class="card" data-id="${esc(c.id)}"><div class="tl"><b>${esc(c.name)}</b><span class="mute">${(+c.step||1)>1?'1回 +'+esc(c.step):''}</span></div><div class="cv">${esc(c.value??0)}</div><button class="btn go plus" data-a="inc">+${esc(c.step||1)}</button><div class="row"><button class="btn sm" data-a="dec">−</button><button class="btn sm" data-a="save">記録</button></div><div class="row" style="margin-top:8px"><button class="btn sm" data-a="reset">0に戻す</button><button class="btn sm" data-a="del">削除</button></div></div>`).join(''):''}
 function setCount(c,v){c.value=Math.max(0,v);renderCounters();if(S.db){const id=c.id;dirty[id]=c.value;clearTimeout(deb[id]);deb[id]=setTimeout(()=>{const val=dirty[id];enqueue('c'+id,()=>S.db.collection('counters').doc(id).update({value:val})).then(()=>{if(dirty[id]===val)delete dirty[id]})},500)}else LS.set('counters',counters)}
 $('#cAdd').onclick=()=>{const name=$('#cName').value.trim();if(!name){note('数えるものの名前を入れてください');return}const step=Math.max(1,parseInt($('#cStep').value)||1),c={name,step,value:0,order:Date.now()};$('#cName').value='';if(S.db)S.db.collection('counters').add(c).catch(errMsg);else{counters.push({id:rid(),...c});LS.set('counters',counters);renderCounters()}};
 $('#cList').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-id]').dataset.id,c=counters.find(x=>x.id===id);if(!c)return;const a=b.dataset.a,st=+c.step||1;
@@ -344,9 +371,9 @@ function renderFil(){$('#rFil').innerHTML=['すべて',...CATS].map(c=>`<button 
 $('#rFil').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;filter=b.dataset.c;ifil='';renderFil();renderRecords()};
 $('#rItem').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;ifil=b.dataset.i;renderFil();renderRecords()};
 const shown=()=>records.filter(r=>(filter==='すべて'||r.cat===filter)&&(!ifil||r.item===ifil));
-function renderRecords(){const l=shown();if(!l.length){$('#rList').innerHTML='<p class="empty">記録はまだありません。「記録を追加」や、計測・タイマー・カウンター・計算の「記録」から保存できます。</p>';return}let last='',h='';for(const r of l){const k=dayKey(r.at);if(k!==last){h+=`<p class="day">${esc(k)}</p>`;last=k}const who=nameOf(r.by),ft=fText(r.f),sub=r.item||(r.kind!=='memo'?KIND[r.kind]:'')||'';h+=`<div class="rec" data-id="${esc(r.id)}"><span class="tm">${hm(r.at)}</span><div><span class="tag">${esc(r.cat)}</span><span class="mute" style="font-size:13px">${esc(sub)}</span><div>${esc(r.label||(r.item?'':'（名前なし）'))} <span class="v">${esc(valOf(r))}</span></div>${ft?`<p style="color:var(--ink)">${esc(ft)}</p>`:''}${r.note?`<p>${esc(r.note)}</p>`:''}${who?`<p>${esc(who)}</p>`:''}</div><button class="btn sm" data-a="del">削除</button></div>`}$('#rList').innerHTML=h}
+function renderRecords(){const l=shown();if(!l.length){$('#rList').innerHTML='<p class="empty">記録はまだありません。</p>';return}let last='',h='';for(const r of l){const k=dayKey(r.at);if(k!==last){h+=`<p class="day">${esc(k)}</p>`;last=k}const who=nameOf(r.by),ft=fText(r.f),sub=r.item||(r.kind!=='memo'?KIND[r.kind]:'')||'';h+=`<div class="rec" data-id="${esc(r.id)}"><span class="tm">${hm(r.at)}</span><div><span class="tag">${esc(r.cat)}</span><span class="mute" style="font-size:13px">${esc(sub)}</span><div>${esc(r.label||(r.item?'':'（名前なし）'))} <span class="v">${esc(valOf(r))}</span></div>${ft?`<p style="color:var(--ink)">${esc(ft)}</p>`:''}${r.note?`<p>${esc(r.note)}</p>`:''}${who?`<p>${esc(who)}</p>`:''}</div><button class="btn sm" data-a="del">削除</button></div>`}$('#rList').innerHTML=h}
 $('#rList').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-id]').dataset.id;armed(b,()=>{if(S.db)S.db.collection('records').doc(id).delete().catch(errMsg);else{records=records.filter(r=>r.id!==id);LS.set('records',records);renderRecords()}})};
-function addRecord(r){r.at=Date.now();r.by=S.uid||'';if(S.db)return S.db.collection('records').add(r).then(()=>note('記録しました')).catch(errMsg);records.unshift({id:rid(),...r});LS.set('records',records);renderRecords();note('記録しました')}
+function addRecord(r){r.at=Date.now();r.by=S.uid||'';if(S.db)return S.db.collection('records').add(r).then(()=>note('記録しました')).catch(errMsg);records.unshift({id:rid(),...r});LS.set('records',records);renderRecords();renderHome();note('記録しました')}
 $('#rMemo').onclick=()=>{const c=filter==='すべて'?cat:filter;openSheet({kind:'memo',title:'記録を追加',valText:'',cat:c,item:ifil||LS.get('item.'+c,'')})};
 $('#rCsv').onclick=async()=>{if(!shown().length){note('コピーする記録がありません');return}const csv=csvText();try{await navigator.clipboard.writeText(csv);note('CSVをコピーしました。スプレッドシートに貼り付けできます')}catch(e){$('#csvT').value=csv;$('#csvS').hidden=false}};
 $('#csvX').onclick=()=>$('#csvS').hidden=true;
@@ -361,11 +388,11 @@ function setItem(item,f){sItem=item;if(sheetCtx&&sheetCtx.kind==='memo')LS.set('
 $('#shC').innerHTML=CATS.map(c=>`<button class="chip" type="button" data-c="${c}">${c}</button>`).join('');
 $('#shC').onclick=e=>{const b=e.target.closest('[data-c]');if(b)setCat(b.dataset.c)};
 $('#shI').onclick=e=>{const b=e.target.closest('[data-it]');if(b)setItem(b.dataset.it)};
-function openSheet(ctx){sheetCtx=ctx;$('#shT').textContent=ctx.title;$('#shV').textContent=ctx.valText||'';$('#shV').hidden=!ctx.valText;$('#shL').value=ctx.label||'';$('#shN').value=ctx.note||'';setCat(ctx.cat||cat,ctx.item!==undefined?ctx.item:(ctx.kind==='memo'?undefined:''),ctx.f);$('#sheet').hidden=false}
+function openSheet(ctx){sheetCtx=ctx;$('#shT').textContent=ctx.title;$('#shV').textContent=ctx.valText||'';$('#shV').hidden=!ctx.valText;$('#shL').value=ctx.label||'';$('#shN').value=ctx.note||'';setCat(ctx.cat||cat,ctx.item!==undefined?ctx.item:(ctx.kind==='memo'?undefined:''),ctx.f);$('#sheet').classList.toggle('edit',!!ctx.replace);$('#sheet').hidden=false}
 $('#shX').onclick=()=>{$('#sheet').hidden=true;sheetCtx=null};
 $('#sf').onsubmit=e=>{e.preventDefault();const c=sheetCtx;if(!c)return;const def=(itemsOf(cat).find(i=>i[0]===sItem)||[0,[]])[1],f={};$('#shF').querySelectorAll('[data-fi]').forEach(el=>{const v=el.value.trim();if(v!=='')f[def[+el.dataset.fi][0]]=v});
  const r={kind:c.kind,label:$('#shL').value.trim(),cat,note:$('#shN').value.trim()};if(sItem)r.item=sItem;if(Object.keys(f).length)r.f=f;
- if(c.kind==='memo'&&!r.label&&!r.note&&!r.f){note('内容か項目を入れてください');return}if(c.ms!=null)r.ms=Math.round(c.ms);if(c.count!=null)r.count=c.count;if(c.result)r.result=c.result;addRecord(r);$('#sheet').hidden=true;sheetCtx=null};
+ if(c.kind==='memo'&&!r.label&&!r.note&&!r.f){note('内容か項目を入れてください');return}if(c.ms!=null)r.ms=Math.round(c.ms);if(c.count!=null)r.count=c.count;if(c.result)r.result=c.result;const old=c.replace&&records.find(x=>x.id===c.replace);if(old){delete old.item;delete old.f;Object.assign(old,r);LS.set('records',records);renderRecords();renderHome();note('書き足しました')}else addRecord(r);$('#sheet').hidden=true;sheetCtx=null};
 
 /* ---------- 計算 ---------- */
 const KT=[['den','電卓'],['pest','農薬'],['so2','亜硫酸'],['sug','補糖'],['dose','添加量'],['blend','ブレンド']];
@@ -495,6 +522,10 @@ function init(){route();swRender();renderTimers();localMode()}
 init();
 
 /* ---------- 保存・バックアップ（配布版） ---------- */
+function renderHome(){const t=dayKey(Date.now()),l=records.filter(r=>dayKey(r.at)===t),run=timers.filter(x=>x.endAt||x.done).length;
+ $('#hRun').innerHTML=run?'<button class="tile" type="button" data-go="timer">タイマーを見る（'+run+'個）</button>':'';
+ $('#hRec').innerHTML=l.length?'<h3>きょうの記録</h3>'+l.slice(0,3).map(r=>`<div class="hrec"><span>${hm(r.at)}</span><b>${esc([r.label||(r.f&&r.f['作業'])||r.item||'',valOf(r)].filter(Boolean).join(' '))}</b></div>`).join('')+'<button class="btn wide1" type="button" data-go="records">ぜんぶ見る</button>':''}
+afterRoute=v=>{if(v==='home')renderHome()};route();
 function csvText(){const l=shown();const d=t=>{const x=new Date(t);return `${x.getFullYear()}/${p2(x.getMonth()+1)}/${p2(x.getDate())} ${hm(t)}`};return [['日時','区分','項目','内容','値','詳細','メモ'],...l.map(r=>[d(r.at),r.cat,r.item||(r.kind!=='memo'?KIND[r.kind]:''),r.label,valOf(r),fText(r.f),r.note])].map(row=>row.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n')}
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 const today=()=>{const d=new Date();return `${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}`};
@@ -505,75 +536,11 @@ $('#rFile').onchange=async()=>{const f=$('#rFile').files[0];$('#rFile').value=''
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('app-sw.js').catch(()=>{});
 
 /* ---------- 音声入力（Web Speech API・ja-JP） ----------
-   使えないブラウザではボタンを作らないので、手入力の画面は前のまま */
+   声は補助。聞き取れなくても、全部の用事が大きなボタンだけで終わる */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-/* 聞き取った文から数字を1つだけ取り出す。無い・2つ以上あるときは null（まちがった数字を入れない） */
-function numFrom(t){
- const s=String(t).normalize('NFKC').replace(/[−ー](?=\d)/g,'-').replace(/マイナス\s*/g,'-').replace(/(\d),(?=\d{3})/g,'$1').replace(/([\d〇零一二三四五六七八九十])\s*(?:点|てん|テン)\s*(?=[\d〇零一二三四五六七八九])/g,'$1.');
- const m=(s.match(/-?[\d〇零一二三四五六七八九十百千万.]+/g)||[]).filter(x=>/[^.-]/.test(x));
- if(m.length!==1)return null;
- const neg=m[0][0]==='-',b=m[0].replace('-','').replace(/\.$/,''),D={'〇':0,'零':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9},U={'十':10,'百':100,'千':1000};
- let tot=0,sec=0,cur='';
- const val=d=>{if(cur==='')return d;if(!/^\d+(\.\d+)?$/.test(cur))return NaN;const v=+cur;cur='';return v};
- for(const c of b){if(c in U)sec+=val(1)*U[c];else if(c==='万'){const v=sec+val(sec?0:1);tot+=v*10000;sec=0}else cur+=c in D?D[c]:c}
- const v=tot+sec+val(0);
- return isFinite(v)?(neg?-1:1)*+v.toFixed(6):null}
-if(SR){
- const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg>';
- let A=null,off=false;
- const nameFor=el=>{const l=el.closest('label'),n=l&&[...l.childNodes].find(x=>x.nodeType===3&&x.data.trim());return el.getAttribute('aria-label')||(n?n.data.trim():'入力')};
- const addMic=el=>{if(off||el.closest('.vw'))return;const n=nameFor(el);el.setAttribute('aria-label',n);const w=document.createElement('span');w.className='vw';el.before(w);w.append(el);
-  if(el.type!=='number'){const l=w.closest('.g2>label');if(l)l.classList.add('wide')}
-  const b=document.createElement('button');b.type='button';b.className='mic';b.innerHTML=MIC;b.setAttribute('aria-label',n+'を声で入れる');b.setAttribute('aria-pressed','false');w.append(b)};
- const scan=()=>document.querySelectorAll('#tLabel,#aLabel,#cName,#shL,#shN,#shF input,#v-calc label input,#bRows [data-f="n"]').forEach(addMic);
- const offAll=msg=>{off=true;document.querySelectorAll('.mic').forEach(b=>b.remove());$('#vNote').hidden=true;note(msg)};
- const put=(el,t)=>{t=t.trim();if(!t)return false;
-  if(el.type==='number'){const v=numFrom(t);if(v===null||(el.min!==''&&v<+el.min)){note('数字を1つだけ、はっきり話してください（聞こえた言葉：'+t+'）');return false}
-   el.value=v;note(nameFor(el)+'：'+v+' と入れました。合っているか確かめてください')}
-  else{t=t.replace(/。$/,'');const old=el.value.trimEnd(),j=old?old+(/[、。\n]$/.test(old)?'':'、')+t:t,mx=el.maxLength>0?el.maxLength:1e6;el.value=j.slice(0,mx);note(j.length>mx?'長いので'+mx+'文字までにしました':'「'+t+'」と入れました')}
-  el.dispatchEvent(new Event('input',{bubbles:true}));return true};
- const finish=(a,save)=>{if(A!==a)return;A=null;clearInterval(a.iv);a.b.classList.remove('on');a.b.setAttribute('aria-pressed','false');
-  try{a.r.onresult=a.r.onerror=a.r.onend=a.r.onstart=null;a.r.abort()}catch(e){}
-  if(!save||!a.el.isConnected||!a.el.offsetParent)return;
-  if(a.txt)put(a.el,a.txt);else if(!a.said)note('声が聞き取れませんでした。もう一度押すか、手で入れてください')};
- const say=(a,m)=>{a.said=true;note(m)};
- function listen(el,b){
-  const r=new SR(),a={r,el,b,txt:'',said:false,t0:Date.now(),last:0,started:false,stopAt:0};
-  r.lang='ja-JP';r.continuous=false;r.interimResults=true;r.maxAlternatives=1;A=a;
-  r.onstart=()=>{a.started=true;a.t0=Date.now();note('話してください（もう一度押すと終わり）')};
-  r.onresult=e=>{let fin='',mid='';for(const x of e.results){if(x.isFinal)fin=x[0].transcript;else mid+=x[0].transcript}a.txt=fin||mid;a.last=Date.now();if(a.txt)note('聞き取り中：'+a.txt)};
-  r.onerror=e=>{const c=e.error;
-   if(c==='service-not-allowed'||c==='language-not-supported'){a.said=true;a.txt='';finish(a,false);offAll('この開き方では音声入力が使えません。今までどおり手で入れてください');return}
-   if(c==='not-allowed')say(a,'マイクが使えません。ブラウザの設定でこのページのマイクを許可してください');
-   else if(c==='audio-capture')say(a,'マイクが見つかりません');
-   else if(c==='network')say(a,'電波が弱く、音声入力が使えません。手で入れてください')};
-  r.onend=()=>finish(a,true);
-  b.classList.add('on');b.setAttribute('aria-pressed','true');
-  /* 始まらない・終わらないブラウザがあるので、こちらでも時間を見て止める */
-  a.iv=setInterval(()=>{const n=Date.now();
-   if(!a.started){if(n-a.t0>15000){say(a,'音声入力が始まりませんでした。手で入れてください');finish(a,false)}return}
-   if(a.stopAt){if(n-a.stopAt>2500)finish(a,true);return}
-   if(a.last?n-a.last>3000:n-a.t0>10000)halt(a)},300);
-  try{r.start()}catch(e){say(a,'音声入力を始められませんでした。手で入れてください');finish(a,false)}}
- function halt(a){a.stopAt=a.stopAt||Date.now();try{a.r.stop()}catch(e){finish(a,true)}}
- document.addEventListener('click',e=>{const b=e.target.closest('.mic');if(!b)return;e.preventDefault();
-  if(A&&A.b===b){if(A.started)halt(A);else finish(A,false);return}
-  if(A)finish(A,true);
-  if(!navigator.onLine){note('電波がないときは音声入力が使えません。手で入れてください');return}
-  listen(b.parentElement.querySelector('input,textarea'),b)});
- /* 聞き取り中に保存や計算の「記録」を押したら、先に文字を入れて確かめてもらう */
- const guard=e=>{if(!A)return;const b=e.target.closest&&e.target.closest('.pri,.go,[data-c],[data-it],[data-del],#bAdd');if(!b)return;const a=A;e.preventDefault();e.stopPropagation();finish(a,true);if(!a.txt)note('聞き取りを止めました。もう一度押してください')};
- document.addEventListener('click',guard,true);
- $('#sf').addEventListener('submit',e=>{if(!A)return;e.preventDefault();e.stopImmediatePropagation();finish(A,true)},true);
- $('#shX').addEventListener('click',()=>{if(A)finish(A,false)});
- addEventListener('hashchange',()=>{if(A)finish(A,false)});
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&A)finish(A,false)});
- new MutationObserver(scan).observe($('#shF'),{childList:true});
- new MutationObserver(scan).observe($('#bRows'),{childList:true});
- scan();$('#vNote').hidden=false}
 /* ---------- 話すボタン：聞く → voice.js が道具を決める → 計算や記録をして大きく見せる ---------- */
 {
- const vp=$('#vp'),tk=$('#tk');let pend=null,todo=null,undo=null,R=null,typed=false,mute=LS.get('mute',false);
+ const vp=$('#vp'),tk=$('#tk');let pend=null,todo=null,undo=null,R=null,typed=false,mute=LS.get('mute',false),lside=LS.get('side','畑');
  const muteT=()=>{$('#vMute').textContent=mute?'読み上げ：オフ':'読み上げ：オン'};muteT();
  $('#vMute').onclick=()=>{mute=!mute;LS.set('mute',mute);muteT();if(mute)hush()};
  const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
@@ -583,34 +550,46 @@ if(SR){
  const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
  const show=o=>{vp.hidden=false;document.body.classList.add('vopen');$('#vHeard').textContent=o.heard?'「'+o.heard+'」':'';$('#vTitle').textContent=o.title||'';$('#vBig').textContent=o.big||'';$('#vBig').classList.toggle('q',!!o.q);
   $('#vSub').innerHTML=(o.sub||[]).filter(Boolean).map(x=>typeof x==='string'?`<p>${esc(x)}</p>`:`<p class="warn">${esc(x.warn)}</p>`).join('');
-  $('#vType').hidden=!o.type;const bs=o.btns||[];$('#vBtns').replaceChildren(...bs.map(([t,c,f])=>{const b=document.createElement('button');b.type='button';b.className='btn '+c;b.textContent=t;b.onclick=f;return b}));vp.scrollTop=0;
+  $('#vType').hidden=!o.type;$('#vPad').hidden=!o.pad;if(o.pad)pad(o.pad);const bs=o.btns||[];$('#vBtns').replaceChildren(...bs.map(([t,c,f])=>{const b=document.createElement('button');b.type='button';b.className='btn '+c;b.textContent=t;b.onclick=f;return b}));vp.scrollTop=0;
   if(o.say!==undefined)speak(o.say)};
- const close=()=>{hush();stopR();pend=todo=undo=null;vp.hidden=true;document.body.classList.remove('vopen')};
- const CL=['閉じる','',close];
+ const close=()=>{hush();stopR();pend=todo=undo=null;vp.hidden=true;$('#toast').classList.remove('show');document.body.classList.remove('vopen')};
+ const home=()=>{close();go('home')};const CL=['おわる','',home],AG=['もう一度話す','',()=>tk.click()];
  const doUndo=()=>{const u=undo;undo=null;todo=null;pend=null;if(u){u();show({title:'取り消しました',big:'元に戻しました',q:1,say:'取り消しました',btns:[CL]})}else close()};
  const save=()=>{if(!todo){show({title:'記録',big:'記録するものがありません',q:1,say:'記録するものがありません',btns:[CL]});return}const r=todo;todo=null;const id=put(r);saved(r,id)};
  const put=r=>{addRecord(r);return records[0].id};
- const drop=id=>()=>{records=records.filter(r=>r.id!==id);LS.set('records',records);renderRecords()};
- const saved=(r,id,heard)=>{undo=drop(id);buzz(40);show({heard,title:'記録しました',big:r.result||r.item||r.cat,q:!r.result,sub:[r.label,...Object.entries(r.f||{}).map(([k,v])=>k+'：'+v)],say:'記録しました。'+(r.result||r.item||''),btns:[['取り消す','stop',doUndo],CL]})};
+ const drop=id=>()=>{records=records.filter(r=>r.id!==id);LS.set('records',records);renderRecords();renderHome()};
+ const more=id=>()=>{const r=records.find(x=>x.id===id);if(!r)return;close();go('home');openSheet({...r,title:'くわしく書く',valText:valOf(r),replace:id})};
+ const saved=(r,id,heard)=>{undo=drop(id);buzz(40);show({heard,title:'記録しました',big:r.result||r.label||r.item||r.cat,q:!r.result&&(r.label||'').length>8,sub:[hm(Date.now()),r.result&&r.label,...Object.entries(r.f||{}).filter(([k])=>k!=='作業').map(([k,v])=>k+'：'+v)],say:'記録しました。'+(r.result||r.label||r.item||''),btns:[['おわる','pri',home],...(r.kind==='memo'?[['場所や時間も書く','',more(id)]]:[]),['取り消す','stop',doUndo]]})};
  /* 手で使う計算と同じ式を通す。声と手で答えが違わないように、欄に入れてから calc() を呼ぶ */
  const fill=o=>{for(const k in o){kv[k]=o[k]==null?'':String(o[k]);const el=document.querySelector(`#v-calc [data-k="${k}"]`);if(el&&k!=='q_p')el.value=kv[k]}LS.set('calc',kv);calc()};
- let left=[];const ans=(heard,title,key,big,sub,say)=>{if(left.length){sub=[{warn:'使っていない数字があります：'+left.join('、')+'。値が合っているか確かめてください'},...sub];say='使っていない数字があります。確かめてください。'+(say||title+'、'+big)}const o=OUT[key];todo=o?{kind:'calc',label:o.label||'',cat:o.cat||'醸造',note:o.note||'',result:o.result,...(o.item?{item:o.item}:{}),...(o.f?{f:o.f}:{})}:null;show({heard,title,big,sub,say:say||title+'、'+big,btns:[...(todo?[['記録する','pri',save]]:[]),CL]})};
- const ASKS={x:'何倍にしますか',l:'全部で何リットルですか',per10a:'10アールあたり何リットルですか',target:'目標はいくつですか',current:'今のSO₂は何ppmですか',brix:'今の糖度（Brix）はいくつですか',atm:'何気圧にしますか',rs:'今の残糖は何グラムパーリットルですか',amount:'使用量はいくつですか',rows:'混ぜるワインの量と度数は',rowl:'残りのワインは何リットルですか',sec:'何分ですか',time:'何時ですか',name:'何を数えますか'};
+ let left=[];const ans=(heard,title,key,big,sub,say,ex=[])=>{if(left.length){sub=[{warn:'使っていない数字があります：'+left.join('、')+'。値が合っているか確かめてください'},...sub];say='使っていない数字があります。確かめてください。'+(say||title+'、'+big)}const o=OUT[key];todo=o?{kind:'calc',label:o.label||'',cat:o.cat||'醸造',note:o.note||'',result:o.result,...(o.item?{item:o.item}:{}),...(o.f?{f:o.f}:{})}:null;show({heard,title,big,sub,say:say||title+'、'+big,btns:[...(todo?[['記録する','pri',save]]:[]),...ex,CL]})};
+ const ASKS={x:'何倍にしますか',l:'全部で何リットルですか',per10a:'10アールあたり何リットルですか',target:'目標はいくつですか',current:'今のSO₂は何ppmですか',brix:'今の糖度（Brix）はいくつですか',atm:'何気圧にしますか',rs:'今の残糖は何グラムパーリットルですか',amount:'使用量はいくつですか',rows:'混ぜるワインの量と度数は',rowl:'残りのワインは何リットルですか',tank:'タンク1杯は何リットルですか',sec:'何分ですか',time:'何時ですか',name:'何を数えますか'};
  const HINT={current:'分からなければ「ゼロ」。その場合は入れすぎに注意',rs:'分からないまま進めると、圧が上がりすぎることがあります。無ければ「ゼロ」',amount:'例：1ヘクトあたり25グラム',rows:'例：100リットル12パーセントと300リットル14パーセント'};
  const NM={pest:'農薬の希釈',so2:'亜硫酸',sugar:'補糖',sparkling:'瓶内二次の補糖',dose:'添加量',blend:'ブレンド',timer:'タイマー',alarm:'アラーム',counter:'カウンター'};
  const said=r=>[r.pest!=null&&PEST[r.pest][0],r.x!=null&&r.x+'倍',r.l!=null&&r.l+' L',r.a!=null&&r.a+' a',r.target!=null&&'目標 '+r.target,r.current!=null&&'今 '+r.current,r.brix!=null&&'Brix '+r.brix,r.atm!=null&&r.atm+'気圧',r.amount!=null&&r.name+' '+r.amount].filter(Boolean).join('・');
  const rng=p=>p[2]===p[3]?nf(p[2],0)+'倍':nf(p[2],0)+'～'+nf(p[3],0)+'倍';
- function ask(r,heard){pend=r;const k=r.need[0],h=k==='x'&&r.pest!=null?'一覧では '+rng(PEST[r.pest])+'。ラベルで確かめてください':HINT[k];
-  let q=ASKS[k];if(r.intent==='sugar'&&k==='target')q='アルコールを何％にしますか';if(r.intent==='so2'&&k==='target')q='目標は何ppmですか';
-  show({heard,title:NM[r.intent]+(said(r)?'　'+said(r):''),big:q,q:1,sub:[r.again&&{warn:'聞き取れませんでした。数字だけ、もう一度どうぞ'},h,'下の「話す」を押して答えてください'],say:q,btns:[['やめる','',close]]})}
+ const UNIT={x:'倍',l:'L',per10a:'L',target:'',current:'ppm',brix:'度',atm:'気圧',rs:'g/L',amount:'g',tank:'L',rowl:'L'};
+ /* 大きな数字のボタン。よく使う数はその場で選べる */
+ function pad(o){let v='';const el=$('#vPad'),draw=()=>{el.querySelector('.num').innerHTML=(v===''?'&nbsp;':esc(v))+'<small>'+esc(o.unit)+'</small>';ok.disabled=v===''||!isFinite(+v)};
+  el.innerHTML='<p class="num"></p>'+(o.pre&&o.pre.length?'<div class="pre">'+o.pre.map(x=>`<button type="button" class="btn" data-p="${x}">${nf(x,1)}</button>`).join('')+'</div>':'')+'<div class="k">'+['1','2','3','4','5','6','7','8','9','.','0','けす'].map(k=>`<button type="button" class="btn" data-n="${k}">${k}</button>`).join('')+'</div><button type="button" class="btn pri wide1" data-ok>決める</button>';
+  const ok=el.querySelector('[data-ok]');draw();
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p)o.done(+b.dataset.p);else if('ok'in b.dataset){if(v!==''&&isFinite(+v))o.done(+v)}else{const n=b.dataset.n;if(n==='けす')v=v.slice(0,-1);else if(n==='.'){if(!v.includes('.'))v=(v||'0')+'.'}else if(v.length<7)v=(v==='0'?'':v)+n;draw()}}}
+ function ask(r,heard){pend=r;const k=r.need[0];if(k==='sec'||k==='time'||k==='name'||k==='rows'){close();if(k==='rows')showK('blend');go({sec:'timer',time:'alarm',name:'counter',rows:'calc'}[k]);return}
+  const P=r.pest!=null?PEST[r.pest]:null;let q=ASKS[k],u=UNIT[k],pre=[],h=HINT[k];
+  if(k==='x'){pre=P?[...new Set([P[2],P[3]])]:[1000,2000,3000];h=P?'一覧では '+rng(P)+'。ラベルで確かめてください':'ラベルの倍数を入れてください'}
+  if(k==='l')pre=r.intent==='pest'?[100,200,300,500]:[];
+  if(k==='current'||k==='rs')pre=[0];if(k==='atm')pre=[2.5,4,5,6];
+  if(k==='target'){u=r.intent==='sugar'?'%':'ppm';q=r.intent==='sugar'?'アルコールを何％にしますか':'目標は何ppmですか'}
+  if(k==='amount'){q='1hL（100L）あたり何gですか';h='袋や説明書に書いてある量です。ほかの単位は「計算」の画面で使えます'}
+  show({heard,title:P?said(r):NM[r.intent]+(said(r)?'　'+said(r):''),big:q,q:1,sub:[h],say:q,pad:{unit:u,pre,done:v=>{const n={...r};if(k==='rowl')n.rows=r.rows.map(o=>o.l==null&&(n._f=n._f||1)===1?(n._f=2,{...o,l:v}):o);else n[k]=v;if(k==='amount')n.unit='ghl';delete n._f;run(HKVoice.fin(n),heard)}},btns:[['やめる','',home]]})}
  const DO={
-  pest(r,h){if(r.pest==null&&r.choices&&r.choices.length){show({heard:h,title:'農薬の希釈',big:'どの薬ですか',q:1,say:'どの薬ですか',btns:[...r.choices.slice(0,4).map(i=>[PEST[i][0],'',()=>run({...r,pest:i,choices:[]},h)]),['やめる','',close]]});return}
+  pest(r,h){if(r.pest==null&&r.choices&&r.choices.length){show({heard:h,title:'農薬の希釈',big:'どの薬ですか',q:1,say:'どの薬ですか',btns:[...r.choices.slice(0,4).map(i=>[PEST[i][0],'',()=>run(HKVoice.fin({...r,pest:i,choices:[]}),h)]),['一覧から選ぶ','',()=>{close();go('pest')}]]});return}
    if(r.need.length){ask(r,h);return}
    fill({q_p:r.pest!=null?String(r.pest):'c',q_u:'auto',q_n:r.pest!=null?kv.q_n:''});$('#qSel').value=kv.q_p;$('[data-k="q_u"]').value='auto';
    fill({q_x:r.x,q_m:r.l!=null?'vol':'area',q_l:r.l,q_a:r.a,q_r:r.per10a,q_t:r.tank});
    const P=r.pest!=null?PEST[r.pest]:null,bad=P&&(r.x<P[2]||r.x>P[3]),big=P?$('#o-pest').textContent:$('#o-pest').textContent.replace(/ g$/,'')+' g（液なら mL）',lines=$('#o-pest2').innerHTML.split('<br>').map(x=>x.replace(/<[^>]+>/g,'')),w=bad?`${nf(r.x,0)}倍は一覧の範囲（${rng(P)}）の外です。ラベルを確かめてください`:'';
    if(OUT.pest&&!P)OUT.pest.result=big;
-   ans(h,(P?P[0]:'薬の名前なし')+'　'+nf(r.x,0)+'倍','pest',big,[w&&{warn:w},...lines,P&&`使用時期：${P[4]}　回数：${P[5]}`,'必ずラベルを確かめてください'],(w?'注意。'+w+'。':'')+(P?P[0].replace(/（.*/,''):'')+' '+r.x+'倍、'+big.replace('mL','ミリリットル').replace(/ g/,'グラム')+(r.tank&&lines[1]?'。'+lines[1].replace(/mL/g,'ミリリットル').replace(/ g/g,'グラム').replace(/ L/g,'リットル'):''))},
+   ans(h,(P?P[0]:'薬の名前なし')+'　'+nf(r.x,0)+'倍','pest',big,[w&&{warn:w},...lines,P&&`使用時期：${P[4]}　回数：${P[5]}`,'必ずラベルを確かめてください'],(w?'注意。'+w+'。':'')+(P?P[0].replace(/（.*/,''):'')+' '+r.x+'倍、'+big.replace('mL','ミリリットル').replace(/ g/,'グラム')+(r.tank&&lines[1]?'。'+lines[1].replace(/mL/g,'ミリリットル').replace(/ g/g,'グラム').replace(/ L/g,'リットル'):''),r.tank?[]:[['タンク1杯ごとの量を見る','',()=>ask({...r,need:['tank']},h)]])},
   so2(r,h){fill({s_l:r.l,s_t:r.target,s_c:r.add?0:r.current});const b=$('#o-so2').textContent;ans(h,'メタ重亜硫酸カリウム','so2',b,[`${nf(r.l,1)} L に、`+(r.add?`${nf(r.target,1)} ppm 分を足す`:`今 ${nf(r.current,1)} → 目標 ${nf(r.target,1)} ppm`),'入れたあとに分析で確かめてください'],'メタ重亜硫酸カリウム、'+b.replace(' g','グラム'))},
   sugar(r,h){fill({g_l:r.l,g_b:r.brix,g_t:r.target});const b=$('#o-sug').textContent;ans(h,'補糖する砂糖','sug',b,[`${nf(r.l,1)} L・Brix ${nf(r.brix,1)} → アルコール ${nf(r.target,1)}%`,$('#o-sug1').textContent,`係数 ${g('g_f')||.57}、1%上げるのに ${g('g_s')||17} g/L で計算`,'酒税法の決まりの範囲か確かめてください'],'砂糖、'+b.replace(' kg','キロ'))},
   sparkling(r,h){fill({p_l:r.l,p_p:r.atm,p_r:r.rs});const b=$('#o-sp').textContent;ans(h,'瓶内二次の砂糖','sp',b,[`${nf(r.l,1)} L・${nf(r.atm,1)}気圧・残糖 ${nf(r.rs,1)} g/L`,$('#o-sp2').textContent,'瓶と王冠が耐えられる圧か確かめてください'],'砂糖、'+b.replace(' kg','キロ').replace(' g','グラム'))},
@@ -622,7 +601,7 @@ if(SR){
     const old=on.map(t=>[t,t.endAt]);on.forEach(t=>{t.remain=tRemain(t);t.endAt=0});saveT();renderTimers();undo=()=>{old.forEach(([t,e])=>{t.endAt=e});saveT();renderTimers()};show({heard:h,title:'タイマー',big:on.length+'個を止めました',q:1,say:'タイマーを止めました',btns:[['取り消す','stop',doUndo],CL]});return}
    const ms=Math.round(r.sec*1000),id=rid();timers.unshift({id,label:(r.label||'').slice(0,40),total:ms,remain:ms,endAt:Date.now()+ms,done:false});saveT();renderTimers();undo=()=>{timers=timers.filter(t=>t.id!==id);saveT();renderTimers()};const e=new Date(Date.now()+ms);buzz(40);
    const w=[r.sec>=3600&&Math.floor(r.sec/3600)+'時間',Math.floor(r.sec/60)%60&&Math.floor(r.sec/60)%60+'分',Math.round(r.sec%60)&&Math.round(r.sec%60)+'秒'].filter(Boolean).join('');
-   show({heard:h,title:(r.label||'タイマー')+'　スタート',big:w,sub:[`${hm(e)} に鳴ります`,'画面を閉じると鳴らないことがあります'],say:(r.label||'')+' '+w+'、スタートしました',btns:[['取り消す','stop',doUndo],CL]})},
+   show({heard:h,title:(r.label||'タイマー')+'　スタート',big:w,sub:[`${hm(e)} に鳴ります`,'画面を閉じると鳴らないことがあります'],say:(r.label||'')+' '+w+'、スタートしました',btns:[CL,['取り消す','stop',doUndo]]})},
   alarm(r,h){const id=rid();alarms.push({id,time:r.time,label:(r.label||'').slice(0,40),on:true});saveAlarms();undo=()=>{alarms=alarms.filter(a=>a.id!==id);saveAlarms()};buzz(40);show({heard:h,title:(r.label||'アラーム')+'　セットしました',big:r.time,sub:['オフにするまで毎日鳴ります','画面を閉じると鳴らないことがあります'],say:r.time.replace(':','時')+'分に、アラームをセットしました',btns:[['取り消す','stop',doUndo],CL]})},
   stopwatch(r,h){const old=JSON.parse(JSON.stringify(sw)),run=!!sw.start;let m='';
    if(r.op==='start'){if(run)m='もう動いています';else{sw.start=Date.now();m=sw.acc?'再開しました':'スタート'}}
@@ -635,17 +614,28 @@ if(SR){
   counter(r,h){const nm=r.name.slice(0,30);let c=counters.find(x=>x.name===nm),made=!c;if(made){c={id:rid(),name:nm,step:1,value:0,order:Date.now()};counters.push(c)}const old=+c.value||0;setCount(c,old+r.delta);undo=()=>{if(made){counters=counters.filter(x=>x!==c);LS.set('counters',counters);renderCounters()}else setCount(c,old)};buzz(40);
    show({heard:h,title:c.name,big:String(c.value),sub:[`${old} → ${c.value}`],say:c.name+'、'+c.value,btns:[['取り消す','stop',doUndo],CL]})},
   memo(r,h){const t=r.text||h,f={};for(const k in r.f)f[k]=String(r.f[k]);const o={kind:'memo',label:t.slice(0,60),cat:r.cat||'その他',note:t.length>60?t.slice(0,500):''};if(r.item)o.item=r.item;if(Object.keys(f).length)o.f=f;saved(o,put(o),h)},
-  help(r,h){show({heard:h,title:'こう話してください',big:'',sub:['「ジマンダイセン1000倍で300リットル」','「亜硫酸500リットル、今10を40ppmに」','「200リットル、糖度20、アルコール12.5%にしたい」','「酵母、1ヘクトあたり25グラム、300リットル」','「ピジャージュ20分タイマー」「収穫コンテナ3つ追加」','「A列の除葉が終わった」「タンク2の比重1.045」'],say:'計算、タイマー、数える、記録ができます',btns:[CL]})},
-  unknown(r,h){todo=h?{kind:'memo',label:h.slice(0,60),cat,note:h.length>60?h.slice(0,500):''}:null;show({heard:h,title:'どの道具か分かりませんでした',big:'もう一度どうぞ',q:1,sub:['何もしていません。「話す」を押して言い直してください'],say:'分かりませんでした。もう一度どうぞ',btns:[...(h?[['このまま記録する','pri',save]]:[]),['話し方の例','',()=>DO.help({},'')],CL]})}
+  help(r,h){show({heard:h,title:'話し方の例',big:'',sub:['「ジマンダイセン1000倍で300リットル」','「亜硫酸500リットル、今10を40ppmに」','「200リットル、糖度20、アルコール12.5%にしたい」','「酵母、1ヘクトあたり25グラム、300リットル」','「ピジャージュ20分タイマー」「収穫コンテナ3つ追加」','「A列の除葉が終わった」「タンク2の比重1.045」'],say:'計算、タイマー、数える、記録ができます',btns:[CL]})},
+  unknown(r,h){choose(h,[])}
  };
+ /* 1つ押せば記録できる作業 */
+ const WK={畑:['除葉','剪定','誘引','芽かき','摘心','草刈り','施肥','防除','収穫','片付け'],蔵:['ピジャージュ','ルモンタージュ','除梗・破砕','プレス','酵母添加','補糖','亜硫酸添加','澱引き','アッサンブラージュ','ティラージュ','デゴルジュマン','瓶詰め']};
+ const work=(n,h)=>{const kura=WK.蔵.includes(n),o={kind:'memo',label:n,cat:kura?'醸造':'農業',note:''};if(n==='防除'||n==='収穫')o.item=n;else{o.item=kura?'醸造作業':'作業';o.f={作業:n}}saved(o,put(o),h)};
+ /* 聞き違いは、読みの近い言葉を大きなボタンで出して選んでもらう。選んだ聞き違いは次から覚えている */
+ const hkey=t=>String(t).replace(/[\s、。]/g,'');
+ const choose=(h,l)=>show({heard:h,title:l.length?'どれですか':'分かりませんでした',big:'',sub:[l.length?'':'何も記録していません'],say:l.length?'どれですか':'分かりませんでした',btns:[...l.map((n,i)=>[n,i?'':'pri',()=>{const m=LS.get('heard',{}),k=hkey(h);if(k.length<=16){m[k]=n;const ks=Object.keys(m);if(ks.length>200)delete m[ks[0]];LS.set('heard',m)}work(n,h)}]),AG,['一覧から選ぶ','',()=>{close();go('log')}],...(h?[['聞こえたまま記録する','',()=>{todo={kind:'memo',label:h.slice(0,60),cat,note:h.length>60?h.slice(0,500):''};save()}]]:[]),...(l.length?[]:[CL])]});
+ const PW=PEST.map((p,i)=>({name:i,yomi:[HKYomi.hira(p[0].replace(/（.*$/,'').replace(/(ドライフロアブル|フロアブル|顆粒水和剤|顆粒水溶剤|水和剤|水溶剤|液剤|乳剤)+$/,'').replace(/[A-Z\d]+/g,'')).replace(/[^ぁ-んー]/g,'')]})).filter(w=>w.yomi[0].length>2);
  function run(r,h){pend=null;left=r.unused||[];if(r.intent!=='pest'&&r.need&&r.need.length||r.again){ask(r,h);return}(DO[r.intent]||DO.unknown)(r,h)}
- function take(t){t=String(t||'').trim();if(!t)return;const r=HKVoice.parse(t,{pests:PEST.map(p=>p[0]),counters:counters.map(c=>c.name),pending:pend,now:new Date()});
-  if(r.intent==='command'){if(r.op==='save')save();else if(r.op==='undo')doUndo();else close();return}
-  todo=undo=null;run(r,t)}
+ /* t は聞こえた文の候補（1つ目が一番確からしい） */
+ function take(t){const alts=(Array.isArray(t)?t:[t]).map(x=>String(x||'').trim()).filter(Boolean);if(!alts.length)return;const cx={pests:PEST.map(p=>p[0]),counters:counters.map(c=>c.name),now:new Date()};
+  todo=undo=null;const mem=LS.get('heard',{}),kn=alts.map(a=>mem[hkey(a)]).find(Boolean);if(kn){work(kn,alts[0]);return}
+  for(const a of alts){const r=HKVoice.parse(a,cx);if(!HKVoice.sure(r,a))continue;
+   if(r.intent==='pest'&&r.pest==null&&!r.choices.length){const n=HKYomi.near(alts,PW).filter(x=>x.score<=.38).slice(0,4);r.choices=n.map(x=>+x.name)}
+   run(r,a);return}
+  const n=HKYomi.guess(alts,HKYomi.WORKS);if(n.auto)work(n.auto,alts[0]);else choose(alts[0],n.list)}
  /* 聞く */
- const face=on=>{tk.classList.toggle('on',on);$('#tkT').textContent=on?'聞いています':'話す';tk.setAttribute('aria-pressed',on)};
+ const face=on=>tk.setAttribute('aria-pressed',on);
  function stopR(){if(!R)return;const r=R;R=null;clearTimeout(r.tm);try{r.sr.onresult=r.sr.onerror=r.sr.onend=null;r.sr.abort()}catch(e){}face(false)}
- function end(r){if(R!==r)return;const t=r.txt;stopR();if(t)take(t);else if(r.err)byKey(r.err);else show({title:'聞き取れませんでした',big:'もう一度どうぞ',q:1,sub:['「話す」を押して、スマホに近づいて話してください'],say:'聞き取れませんでした',btns:[['文字で入れる','',()=>byKey('')],CL]})}
+ function end(r){if(R!==r)return;const t=r.txt,al=r.alts;stopR();if(t)take([t,...al]);else if(r.err)byKey(r.err);else show({title:'聞き取れませんでした',big:'もう一度どうぞ',q:1,sub:['スマホに口を近づけて、短く話してください'],say:'聞き取れませんでした',btns:[AG,['一覧から選ぶ','',()=>{close();go('log')}],CL]})}
  /* 音声認識が使えないとき（iPhoneのホーム画面から開いたときなど）は、キーボードのマイクで同じことをする */
  function byKey(why){typed=true;show({title:why||'文字で入れる',big:'',sub:['下の枠を押し、キーボードのマイクで話して「決める」を押してください'],type:1,btns:[['決める','pri',()=>{const t=$('#vType').value;$('#vType').value='';take(t)}],['音声に戻す','',()=>{typed=false;close()}],CL]});$('#vType').value='';try{$('#vType').focus()}catch(e){}}
  const ERR={'not-allowed':'マイクが許可されていません','service-not-allowed':'この開き方では音声認識が使えません','language-not-supported':'このブラウザでは日本語の音声認識が使えません','audio-capture':'マイクが見つかりません','network':'電波が弱く、音声認識が使えません'};
@@ -653,13 +643,24 @@ if(SR){
   if(R){try{R.sr.stop()}catch(e){}const r=R;setTimeout(()=>end(r),1200);return}
   if(!SR||typed){byKey(SR?'':'このブラウザでは音声認識が使えません');return}
   if(!navigator.onLine){byKey('電波がないので音声認識が使えません');return}
-  const sr=new SR(),r={sr,txt:'',err:''};R=r;sr.lang='ja-JP';sr.continuous=false;sr.interimResults=true;sr.maxAlternatives=1;
+  const sr=new SR(),r={sr,txt:'',alts:[],err:''};R=r;sr.lang='ja-JP';sr.continuous=false;sr.interimResults=true;sr.maxAlternatives=5;
   /* 途中の言葉で動かないよう、聞き終わってから1回だけ処理する */
-  sr.onresult=e=>{r.txt=[...e.results].map(x=>x[0].transcript).join('');if(R===r)$('#vBig').textContent=r.txt};
+  sr.onresult=e=>{let o='';for(const x of e.results){const t=x[0].transcript.trim();o=t.startsWith(o)?t:o.endsWith(t)?o:o+t}/* 途中の言葉を重ねて返す端末があるので、重なりを外す */
+   r.txt=o;const f=e.results[e.results.length-1];r.alts=e.results.length===1||f[0].transcript.trim()===o?[...f].slice(1).map(x=>x.transcript):[];if(R===r)$('#vBig').textContent=r.txt};
   sr.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted'){r.err=ERR[e.error]||'音声認識が使えません';r.txt=''}};
   sr.onend=()=>end(r);r.tm=setTimeout(()=>{try{sr.stop()}catch(e){}setTimeout(()=>end(r),1200)},20000);
-  if(pend){$('#vHeard').textContent='';$('#vSub').innerHTML='';$('#vTitle').textContent=$('#vBig').textContent;$('#vBig').textContent='…'}else show({title:'話してください',big:'…',q:1,btns:[['やめる','',close]]});
+  pend=null;show({title:'話してください',big:'…',q:1,sub:['「除葉」「20分タイマー」のように、短く'],btns:[['話しおわった','stop',()=>tk.click()],['やめる','',close]]});
   face(true);buzz(20);try{sr.start()}catch(e){stopR();byKey('音声認識を始められませんでした')}};
+ /* 一覧の画面 */
+ const segs=(el,l,on,f)=>{el.innerHTML=l.map(x=>`<button class="btn ${x===on?'on':''}" type="button" data-x="${x}">${x}</button>`).join('');el.onclick=e=>{const b=e.target.closest('[data-x]');if(b)f(b.dataset.x)}};
+ const logV=x=>{lside=x;LS.set('side',x);segs($('#lSeg'),['畑','蔵'],x,logV);$('#lTiles').innerHTML=WK[x].map(n=>`<button class="tile" type="button" data-w="${n}">${n}</button>`).join('')+'<button class="tile" type="button" data-w="">ほか</button>'};
+ $('#lTiles').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;if(b.dataset.w)work(b.dataset.w);else openSheet({kind:'memo',title:'ほかの記録',cat:lside==='蔵'?'醸造':'農業',item:''})};logV(lside);
+ const pestV=x=>{segs($('#pSeg'),['殺菌','殺虫'],x,pestV);$('#pRows').innerHTML=PEST.map((p,i)=>p[1]===x?`<button class="tile" type="button" data-p="${i}">${esc(p[0])}<small>${esc(p[6])}</small></button>`:'').join('')+'<button class="tile" type="button" data-p="">一覧にない薬</button>'};
+ $('#pRows').onclick=e=>{const b=e.target.closest('[data-p]');if(b)run(HKVoice.fin({intent:'pest',pest:b.dataset.p===''?null:+b.dataset.p,choices:[]}),'')};pestV('殺菌');
+ $('#v-more').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.calc)run(HKVoice.fin({intent:b.dataset.calc}),'');else if(b.dataset.k2){showK(b.dataset.k2);go('calc')}});
+ const cPre=()=>{$('#cPre').innerHTML=['収穫コンテナ','箱','瓶','木'].filter(n=>!counters.some(c=>c.name===n)).map(n=>`<button class="tile" type="button" data-c="${n}">${n}</button>`).join('')};
+ $('#cPre').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;counters.push({id:rid(),name:b.dataset.c,step:1,value:0,order:Date.now()});LS.set('counters',counters);renderCounters();cPre();scrollTo(0,0)};cPre();
+ const ar=afterRoute;afterRoute=v=>{ar(v);if(v==='counter')cPre()};
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&R){stopR();if(!vp.hidden&&!pend)close()}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!vp.hidden)close()});
 }
