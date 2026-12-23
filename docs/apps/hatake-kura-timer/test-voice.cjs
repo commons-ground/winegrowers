@@ -28,51 +28,60 @@ function cases() {
   assert.strictEqual(ng.length, 0, '\n' + ng.join('\n')); console.log(`ok 文 ${list.length} 件`);
 }
 
-// 2. 画面：ボタン1つで、聞く・計算する・記録する・取り消す
+// 2. 聞き違えた文字 → 正しい作業が候補に出るか。関係ない言葉では何も起きないか
+function misheard() {
+  const Y = require('./yomi.js'), list = JSON.parse(fs.readFileSync(path.join(__dirname, 'misheard-cases.json'), 'utf8'));
+  let hit = 0, n = 0; const wrong = [];
+  for (const c of list) {
+    const r = V.parse(c.heard, { pests: [], counters: [], now: NOW }), g = Y.guess(c.heard, Y.WORKS);
+    const run = V.sure(r, c.heard) ? (r.f && r.f['作業']) || r.item || r.intent : g.auto;
+    if (run && run !== c.want) wrong.push(`「${c.heard}」で ${run} が動いた（正しくは ${c.want || '何もしない'}）`);
+    if (c.want) { n++; if (run ? run === c.want : g.list.includes(c.want)) hit++; }
+  }
+  assert.strictEqual(wrong.length, 0, '\n' + wrong.join('\n')); assert(hit / n >= .95, `聞き違いから届く割合 ${hit}/${n}`);
+  console.log(`ok 聞き違い ${hit}/${n} 件が候補か自動で届く。違うものは1件も動かない`);
+}
+
+// 3. 画面：声を一度も使わずに全部できるか。声が外れても1回押せば直るか
 async function screen(p, url) {
   const ls = k => p.evaluate(k => JSON.parse(localStorage.getItem('hk.' + k) || 'null'), k);
-  const say = async w => { await p.evaluate(w => { window.__say = w; }, w); await p.locator('#tk').click(); await p.waitForTimeout(120); };
   const big = async () => (await p.locator('#vBig').innerText()).trim(), all = () => p.locator('#vp').innerText();
   const press = n => p.locator('#vBtns').getByRole('button', { name: n, exact: true }).click();
-  const is = async (w, want) => { await say(w); const t = await big(); assert(t.includes(want), `「${w}」 → ${t}（正しくは ${want}）`); console.log('ok 話す', w, '→', t); };
+  const open = async v => { await p.locator(`[data-go="${v}"]:visible`).first().click(); await p.locator('#v-' + v).waitFor(); };
+  const home = async () => { await p.goto(url + '#home'); await p.locator('#hTiles').waitFor(); };
+  const say = async (...w) => { await p.evaluate(w => { window.__say = w; }, w); await p.locator('#tk').click(); await p.waitForTimeout(150); };
+  const type = async n => { for (const c of String(n)) await p.locator(`#vPad [data-n="${c}"]`).click(); await p.locator('#vPad [data-ok]').click(); };
+  const controls = () => p.evaluate(() => [...document.querySelectorAll('button,a,input,select,textarea,summary')].filter(e => e.offsetParent && !e.closest('details:not([open])>:not(summary)')).map(e => Math.round(e.getBoundingClientRect().height)));
 
-  let at = null;
-  for (const v of ['records', 'stopwatch', 'timer', 'alarm', 'counter', 'calc']) {
-    await p.goto(url + '#' + v); const b = await p.locator('#tk').boundingBox();
-    assert(b.height >= 88 && b.width >= 340, `話すボタンが小さい ${v}`); if (at) assert.deepStrictEqual(b, at, `話すボタンの場所が違う ${v}`); at = b;
-  }
-  console.log('ok 話すボタンはどの画面でも同じ場所', at.width, '×', at.height);
+  await home(); let c = await controls(); assert(c.length <= 7, `最初の画面のボタンが多い ${c.length}`); assert(Math.min(...c) >= 60, '最初の画面に小さいボタンがある');
+  console.log('ok 最初の画面 押せる物', c.length, '個、いちばん低い物', Math.min(...c), 'px');
+  for (const v of ['log', 'pest', 'timer', 'counter', 'more']) { await home(); await open(v); c = await controls(); assert(Math.min(...c) >= 52, `小さいボタンがある ${v} ${Math.min(...c)}`); }
 
-  await is('ジマンダイセン1000倍で300リットル タンク200リットル', '300 '); assert((await all()).includes('ラベル'));
-  for (const b of await p.locator('#vBtns .btn').all()) assert((await b.boundingBox()).height >= 72, '結果のボタンが小さい');
-  const n0 = (await ls('records') || []).length; await say('記録して'); assert.strictEqual((await ls('records')).length, n0 + 1);
-  await say('取り消し'); assert.strictEqual((await ls('records')).length, n0); console.log('ok 声で記録と取り消し'); await press('閉じる');
-  await is('亜硫酸 500リットルを今10ppmから40ppmにしたい', '26 g');
-  await is('補糖 200リットル ブリックス20 アルコール12.5パーセントにしたい', '3.74 kg');
-  await is('スパークリング100リットル5気圧 残糖2グラム', '1.8 kg');
-  await is('ベントナイト 1ヘクトあたり25グラム 250リットル', '62.5 g');
-  await is('100リットル12%と300リットル14%をブレンド', '13.5%');
-  await is('3かける5足す2', '17');
-  await is('ピジャージュ20分タイマー', '20分'); assert.strictEqual((await ls('timers'))[0].total, 1200000); await press('取り消す'); assert.strictEqual((await ls('timers')).length, 0); await press('閉じる');
-  await is('午後3時半に休憩アラーム', '15:30'); await press('取り消す'); assert.strictEqual((await ls('alarms')).length, 0);
-  await is('テストコンテナ三つ追加', '3'); await is('テストコンテナ二つ追加', '5'); await say('取り消し'); assert.strictEqual((await ls('counters')).find(c => c.name === 'テストコンテナ').value, 3);
+  // 声なしで、最初の画面から：作業の記録は2回、タイマーも2回
+  await home(); await open('log'); await p.locator('[data-w="除葉"]').click(); let r = (await ls('records'))[0];
+  assert.deepStrictEqual([r.kind, r.cat, r.item, r.f['作業']], ['memo', '農業', '作業', '除葉']);
+  await press('場所や時間も書く'); await p.locator('#shF input').first().fill('A列'); await p.getByRole('button', { name: '保存する' }).click();
+  assert.strictEqual((await ls('records')).length, 1); assert.strictEqual((await ls('records'))[0].f['場所・列'], 'A列'); assert.strictEqual((await ls('records'))[0].at, r.at);
+  await home(); await open('log'); await p.locator('[data-w="剪定"]').click(); await press('取り消す'); assert.strictEqual((await ls('records')).length, 1); await press('おわる'); console.log('ok 記録は押すのが2回。書き足しと取り消しもできる');
+  await open('timer'); await p.locator('#tPre').getByText('20分').click(); assert.strictEqual((await ls('timers'))[0].total, 1200000); await p.locator('#back').click();
+  await open('counter'); await p.locator('#cPre').getByText('箱').click(); await p.locator('[data-a="inc"]').click(); assert.strictEqual((await ls('counters'))[0].value, 1);
+  await home(); await open('pest'); await p.locator('#pRows').getByText('ライメイ').click(); assert((await all()).includes('3,000～4,000')); await p.locator('[data-p="3000"]').click(); await type(300); assert((await big()).startsWith('100 '), await big());
+  await press('タンク1杯ごとの量を見る'); await type(200); assert((await all()).includes('最後の1杯は 100 L'), await all()); const n0 = (await ls('records')).length; await press('記録する'); assert.strictEqual((await ls('records')).length, n0 + 1); await press('おわる');
+  await open('pest'); await p.locator('#pRows').getByText('ライメイ').click(); await type(1000); await type(300); assert((await all()).includes('範囲'), '範囲の外の警告が出ない'); await press('おわる');
+  const calc = async (k, vals, want) => { await open('more'); await p.locator(`[data-calc="${k}"]`).click(); for (const v of vals) await type(v); assert.strictEqual(await big(), want); console.log('ok 声なし', k, want); await press('おわる'); };
+  await calc('so2', [500, 40, 10], '26 g'); await calc('sugar', [200, 20, 12.5], '3.74 kg'); await calc('sparkling', [100, 5, 2], '1.8 kg'); await calc('dose', [250, 25], '62.5 g');
 
-  // 足りない数字は聞き返す。一覧の倍数を勝手に使わない
-  await is('ライメイ 300リットル', '何倍'); assert((await all()).includes('3,000～4,000')); await is('三千倍', '100 ');
-  await is('亜硫酸 目標30ppm', '何リットル'); await is('500', '今のSO'); await is('ゼロ', '26 g');
-  await is('ライメイ 1000倍 300リットル', '300 '); assert((await all()).includes('範囲'), '範囲の外の警告が出ない');
-  await is('ボルドー50倍200リットル', 'どの薬');
-
-  // 分からない言葉では何もしない。使い残した数字は知らせる
-  const before = JSON.stringify([await ls('records'), await ls('timers'), await ls('counters')]);
-  await is('今日いい天気だな', 'もう一度'); assert.strictEqual(JSON.stringify([await ls('records'), await ls('timers'), await ls('counters')]), before);
-  await say('ジマンダイセン1000倍で300リットル 77'); assert((await all()).includes('使っていない数字'));
-  await is('A列の除葉が終わった', '作業'); const r = (await ls('records'))[0]; assert.strictEqual(r.f['作業'], '除葉'); await press('取り消す'); await press('閉じる');
-  assert(await p.locator('#vp').isHidden());
-
-  // 音声が使えないとき（iPhone のホーム画面から開いたときなど）は、文字で同じことができる
+  // 声：外れたら近い言葉を出す。選んだものは次から覚えている
+  await say('女優'); assert.strictEqual(await p.locator('#vBtns .btn').first().innerText(), '除葉'); assert.strictEqual((await ls('records'))[0].kind, 'calc'); await press('除葉'); assert.strictEqual((await ls('records'))[0].f['作業'], '除葉'); await press('おわる');
+  await say('女優'); assert.strictEqual(await big(), '除葉'); await press('おわる'); console.log('ok 「女優」→ 除葉を選ぶ → 次からすぐ除葉');
+  await say('全然ちがう言葉', '除葉'); assert((await all()).includes('除葉')); await p.locator('#vBtns .btn').last().waitFor(); await p.goto(url + '#home'); await p.reload();
+  const n1 = (await ls('records')).length; await say('今日いい天気だな'); assert.strictEqual((await ls('records')).length, n1); await p.reload();
+  await say('ジマンダイセン1000倍で300リットル'); assert.strictEqual(await big(), '300 g'); await press('おわる');
+  await say('地盤大戦1000倍で300リットル'); assert((await all()).includes('ジマンダイセン'), await all()); await p.reload();
+  await say('ライメイ 300リットル'); await type(3000); assert((await big()).startsWith('100 ')); await press('おわる');
+  await p.evaluate(() => { window.__dup = 1; }); await say('除葉が終わった'); assert.strictEqual((await ls('records'))[0].label, '除葉が終わった', '途中の言葉が重なっている'); await p.evaluate(() => { window.__dup = 0; }); await press('おわる'); console.log('ok 途中の言葉を重ねて返す端末でも1文になる');
+  // 音声が使えないときは、文字で同じことができる
   await p.evaluate(() => { window.__err = 'service-not-allowed'; }); await p.locator('#tk').click(); await p.waitForTimeout(150);
-  assert((await all()).includes('音声認識が使えません')); await p.locator('#vType').fill('メタカリ500リットルに30ppm添加'); await press('決める'); assert((await big()).includes('26 g'));
-  await p.evaluate(() => { window.__err = ''; }); await press('閉じる'); console.log('ok 聞き返し・警告・取り消し・文字で入れる');
+  assert((await all()).includes('音声認識が使えません')); await p.locator('#vType').fill('メタカリ500リットルに30ppm添加'); await press('決める'); assert((await big()).includes('26 g')); await p.evaluate(() => { window.__err = ''; });
 }
-module.exports = { cases, screen };
+module.exports = { cases, misheard, screen };

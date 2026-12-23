@@ -266,6 +266,8 @@
     const un = unusedNums(raw, d); if (un.length) d.unused = un;
     return d;
   }
-  const api = { parse, canon, findPest };
+  /* 道具を動かしてよいか。数字も頼む言葉も無い計算と、項目の決まらない記録は、聞き違いかもしれないので動かさない */
+  const sure = (r, t) => !(r.intent === 'unknown' || r.intent === 'command' || r.intent === 'memo' && !r.item || ['so2', 'sugar', 'sparkling', 'dose', 'blend', 'pest'].includes(r.intent) && !/[\d一二三四五六七八九十百千]|計算|どれ|何|量|いくつ|いくら/.test(t));
+  const api = { sure, parse, canon, findPest, fin };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.HKVoice = api;
 })(typeof self !== 'undefined' ? self : this);

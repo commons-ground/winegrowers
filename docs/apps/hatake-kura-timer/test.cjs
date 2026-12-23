@@ -13,7 +13,7 @@ const flat = t => t.replace(/\s+/g, ' ').trim();
 const voice = require('./test-voice.cjs');
 
 (async () => {
-  voice.cases();
+  voice.cases(); voice.misheard();
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const url = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch();
@@ -23,8 +23,8 @@ const voice = require('./test-voice.cjs');
     await ctx.addInitScript(() => {
       class Fake {
         start() { if (window.__err) return setTimeout(() => { this.onerror?.({ error: window.__err }); this.onend?.(); }, 10); setTimeout(() => { this.onstart?.(); setTimeout(() => {
-          const r = [{ transcript: window.__say }]; r.isFinal = true;
-          this.onresult?.({ results: [r] }); this.onend?.(); }, 30); }, 10); }
+          const mk = l => Object.assign(l.map(transcript => ({ transcript })), { isFinal: true }), w = [].concat(window.__say);
+          this.onresult?.({ results: window.__dup ? [mk([w[0].slice(0, 2)]), mk([w[0].slice(0, 4)]), mk(w)] : [mk(w)] }); this.onend?.(); }, 30); }, 10); }
         stop() { this.onend?.(); } abort() {}
       }
       window.SpeechRecognition = window.webkitSpeechRecognition = Fake;
@@ -53,16 +53,10 @@ const voice = require('./test-voice.cjs');
       for (const k in row) await p.locator(`#bRows [data-f="${k}"]`).nth(i).fill(String(row[k]));
     await has('#o-blend', '400 L アルコール 13.5% 酸 7.5 g/L 750mLで約 533 本分');
 
-    await tab('亜硫酸');
-    const speak = async (sel, words) => { await p.evaluate(w => { window.__say = w; }, words); await p.locator(`.vw:has(${sel}) .mic`).click(); await p.waitForTimeout(250); return p.locator(sel).inputValue(); };
-    for (const [words, want] of [['二百五十リットル', '250'], ['12.5', '12.5'], ['二十三点五', '23.5'], ['千五百', '1500'], ['十から二十', '']]) {
-      await set({ s_l: '' }); assert.strictEqual(await speak('[data-k=s_l]', words), want, words); console.log('ok 声', words, want || '（入れない）');
-    }
-
     await voice.screen(p, url);
 
-    await p.goto(url + '#records'); await p.locator('#rMemo').click();
-    assert.strictEqual(await speak('#shL', 'テスト列の除葉'), 'テスト列の除葉');
+    await p.goto(url + '#records'); await p.reload(); await p.getByText('ほかの操作').click(); await p.locator('#rMemo').click();
+    await p.locator('#shL').fill('テスト列の除葉');
     await p.getByRole('button', { name: '保存する' }).click();
     await p.reload(); await has('body', 'テスト列の除葉');
     const [dl] = await Promise.all([p.waitForEvent('download'), p.locator('#rBak').click()]);
